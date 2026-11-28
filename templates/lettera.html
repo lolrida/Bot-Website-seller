@@ -7,8 +7,7 @@
 <style>
   @page { size: A4; margin: 18mm 20mm; }
   body { font: 11pt/1.5 Georgia, "Times New Roman", serif; color: #1d1d1d; max-width: 170mm; margin: 0 auto; padding: 10mm 0; }
-  .mittente { font-size: 9pt; color: #555; }
-  .destinatario { margin: 14mm 0 0 90mm; }
+  .destinatario { margin: 4mm 0 0 90mm; }
   .data { text-align: right; margin: 12mm 0 8mm; }
   h1 { font-size: 13pt; margin: 0 0 6mm; }
   .qr-box { display: flex; gap: 8mm; align-items: center; border: 1px solid #ccc; border-radius: 3mm; padding: 5mm; margin: 6mm 0; }
@@ -19,8 +18,6 @@
 </style>
 </head>
 <body>
-  <div class="mittente">{{studio_nome}} · {{studio_indirizzo}} · P.IVA {{studio_piva}} · {{studio_email}} · {{studio_telefono}}</div>
-
   <div class="destinatario">
     Spett.le<br>
     <strong>{{nome}}</strong><br>
