@@ -1,0 +1,11 @@
+# Dati generati: contengono informazioni su attività reali, restano solo sul computer
+data/
+output/
+
+# Python
+__pycache__/
+*.pyc
+*.tmp
+
+# Segreti
+.env

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop Finder</title>
+<style>
+  :root {
+    --bg: #0f1626; --panel: #142036; --panel-2: #1a2a45; --line: #2a3d5e;
+    --ink: #e8f1ff; --soft: #93a7c4; --glow: #9fe3f0; --ok: #7ee2a8; --warn: #ffcf6e; --bad: #ff8a80;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: radial-gradient(1200px 600px at 50% -200px, #1d2f55, var(--bg)); color: var(--ink);
+         font: 400 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; min-height: 100vh; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+  .top { display: grid; grid-template-columns: 380px 1fr; gap: 24px; align-items: start; }
+  @media (max-width: 860px) { .top { grid-template-columns: 1fr; } }
+
+  .machine { background: var(--panel); border: 2px solid rgba(159,227,240,.55); border-radius: 22px; padding: 22px;
+             box-shadow: 0 0 40px rgba(159,227,240,.18), inset 0 0 30px rgba(159,227,240,.05); }
+  .machine h1 { text-align: center; letter-spacing: .08em; font-size: 1.15rem; color: var(--glow); margin: 0 0 14px; }
+  .start { display: block; width: 100%; padding: 14px; border: 0; border-radius: 999px; background: var(--glow); color: #0f1626;
+           font: 800 1.3rem system-ui, sans-serif; letter-spacing: .04em; cursor: pointer; box-shadow: 0 0 24px rgba(159,227,240,.45); }
+  .start:disabled { opacity: .6; cursor: wait; }
+  .city { text-align: center; color: var(--soft); font-size: .85rem; margin: 8px 0 16px; }
+  .step { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; margin-bottom: 10px;
+          background: rgba(255,255,255,.03); border: 1px solid transparent; }
+  .step.done { background: rgba(159,227,240,.08); border-color: rgba(159,227,240,.35); }
+  .dot { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--soft); display: grid; place-items: center; flex: none; font-size: .8rem; }
+  .step.done .dot { background: var(--glow); border-color: var(--glow); color: #0f1626; font-weight: 800; }
+  .step .lbl { flex: 1; }
+  .step .lbl b { display: block; letter-spacing: .06em; }
+  .step .lbl span { color: var(--soft); font-size: .8rem; }
+  .step .num { font-size: 2rem; font-weight: 800; min-width: 2ch; text-align: right; }
+  .msg { font-size: .85rem; color: var(--soft); text-align: center; min-height: 1.4em; margin-top: 6px; }
+
+  .side h2 { font-size: 1.05rem; margin: 0 0 10px; }
+  .box { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+  .box ol { margin: 0; padding-left: 20px; color: var(--soft); }
+  .box li { margin-bottom: 6px; }
+  .warn { border-color: rgba(255,207,110,.5); }
+  .warn strong { color: var(--warn); }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: .9rem; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--soft); font-weight: 500; font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; }
+  .tablewrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 4px 12px 12px; }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: .78rem; background: var(--panel-2); }
+  .pill.scritta { color: var(--glow); } .pill.inviata { color: var(--warn); } .pill.risposta { color: var(--ok); }
+  a { color: var(--glow); }
+  label.chk { display: flex; gap: 6px; align-items: center; font-size: .82rem; color: var(--soft); white-space: nowrap; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 22px 0 6px; }
+  button.sec { background: var(--panel-2); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 9px 16px; font: inherit; cursor: pointer; }
+  .small { font-size: .8rem; color: var(--soft); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="machine">
+      <h1>SHOP FINDER</h1>
+      <button class="start" id="start">▶ START</button>
+      <div class="city" id="city">—</div>
+      <div class="step" id="s-trovate"><div class="dot">✓</div><div class="lbl"><b>TROVATE</b><span>attività senza sito web</span></div><div class="num" id="n-trovate">0</div></div>
+      <div class="step" id="s-scritte"><div class="dot">✓</div><div class="lbl"><b>SCRITTE</b><span>anteprima + lettera per ciascuna</span></div><div class="num" id="n-scritte">0</div></div>
+      <div class="step" id="s-inviate"><div class="dot">✓</div><div class="lbl"><b>INVIATE</b><span>lettere spedite per posta</span></div><div class="num" id="n-inviate">0</div></div>
+      <div class="step" id="s-risposte"><div class="dot">✓</div><div class="lbl"><b>RISPOSTE</b><span>titolari interessati</span></div><div class="num" id="n-risposte">0</div></div>
+      <div class="msg" id="msg"></div>
+    </div>
+
+    <div class="side">
+      <div class="box warn" id="warn-studio" style="display:none">
+        <strong>Completa i tuoi dati.</strong> In <code>config.json</code> mancano nome, indirizzo, partita IVA ed email del tuo studio: servono per le lettere e per l'informativa privacy.
+      </div>
+      <div class="box">
+        <h2>Come funziona</h2>
+        <ol>
+          <li><b>START</b> cerca su OpenStreetMap le attività senza sito nella città di <code>config.json</code> e scrive per ognuna anteprima e lettera.</li>
+          <li>Prima di spedire, per ogni attività: <b>verifica che non abbia davvero un sito</b> (cerca il nome su Google) e <b>controlla il Registro delle Opposizioni</b>.</li>
+          <li>Stampa o carica le lettere sul servizio postale, poi premi <b>Segna come inviate</b>.</li>
+          <li>Quando un titolare compila il modulo dell'anteprima, il contatore <b>Risposte</b> sale da solo.</li>
+        </ol>
+      </div>
+      <div class="box small">
+        Le anteprime sono pagine dimostrative non indicizzate e dichiarano di non essere il sito ufficiale dell'attività.
+        Chi preme "Non mi interessa" viene tolto dall'elenco e non viene più contattato.
+      </div>
+    </div>
+  </div>
+
+  <div class="bar">
+    <h2 style="margin:0">Attività</h2>
+    <div>
+      <button class="sec" id="mark">Segna come inviate le selezionate</button>
+    </div>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th></th><th>Attività</th><th>Indirizzo</th><th>Stato</th><th>Verifiche prima dell'invio</th><th>Link</th></tr></thead>
+      <tbody id="rows"><tr><td colspan="6" class="small">Nessuna attività. Premi START.</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body) } : {});
+  return r.json();
+}
+
+function render(s) {
+  $("city").textContent = "Città: " + s.citta;
+  $("warn-studio").style.display = s.studio_configurato ? "none" : "block";
+  for (const k of ["trovate", "scritte", "inviate", "risposte"]) {
+    $("n-" + k).textContent = s.contatori[k];
+    $("s-" + k).classList.toggle("done", s.contatori[k] > 0);
+  }
+  if (!s.attivita.length) return;
+  const selected = new Set([...document.querySelectorAll(".sel:checked")].map(c => c.value));
+  $("rows").innerHTML = s.attivita.map(a => `
+    <tr>
+      <td>${a.stato === "scritta" ? `<input type="checkbox" class="sel" value="${esc(a.id)}" ${selected.has(a.id) ? "checked" : ""}>` : ""}</td>
+      <td><b>${esc(a.nome)}</b><br><span class="small">${esc(a.categoria)}${a.facebook ? " · ha Facebook" : ""}</span>
+        ${a.risposta ? `<br><span class="small" style="color:var(--ok)">${esc(a.risposta.nome)} · ${esc(a.risposta.email)} ${esc(a.risposta.telefono)}</span>` : ""}</td>
+      <td class="small">${esc(a.via)} ${esc(a.civico)}<br>${esc(a.cap)} ${esc(a.citta)}${a.cap ? "" : `<br><span style="color:var(--warn)">⚠ CAP mancante: aggiungilo alla lettera</span>`}</td>
+      <td><span class="pill ${esc(a.stato)}">${esc(a.stato)}</span></td>
+      <td>
+        <label class="chk"><input type="checkbox" data-id="${esc(a.id)}" data-campo="sito_verificato_assente" ${a.sito_verificato_assente ? "checked" : ""}> nessun sito (verificato)</label>
+        <label class="chk"><input type="checkbox" data-id="${esc(a.id)}" data-campo="rpo_verificato" ${a.rpo_verificato ? "checked" : ""}> Registro Opposizioni ok</label>
+      </td>
+      <td class="small">${a.slug ? `<a href="/p/${esc(a.slug)}/" target="_blank">anteprima</a><br><a href="/lettere/${esc(a.slug)}.html" target="_blank">lettera</a>` : ""}
+        <br><a href="https://www.google.com/search?q=${encodeURIComponent(a.nome + " " + a.citta)}" target="_blank" rel="noopener">cerca su Google</a></td>
+    </tr>`).join("");
+}
+
+async function refresh() { render(await api("/api/stato")); }
+
+$("start").addEventListener("click", async () => {
+  $("start").disabled = true; $("msg").textContent = "Ricerca in corso su OpenStreetMap…";
+  try {
+    const r = await api("/api/start", {});
+    $("msg").textContent = r.ok ? `Trovate ${r.trovate_ora} nuove attività, scritte ${r.scritte_ora} anteprime e lettere.` : r.errore;
+  } catch (e) { $("msg").textContent = "Errore di collegamento con il pannello."; }
+  $("start").disabled = false; refresh();
+});
+
+$("rows").addEventListener("change", async e => {
+  const t = e.target;
+  if (t.dataset.campo) await api("/api/verifica", { id: t.dataset.id, campo: t.dataset.campo, valore: t.checked });
+});
+
+$("mark").addEventListener("click", async () => {
+  const ids = [...document.querySelectorAll(".sel:checked")].map(c => c.value);
+  if (!ids.length) { $("msg").textContent = "Seleziona prima le attività a cui hai spedito la lettera."; return; }
+  const r = await api("/api/segna-inviate", { ids });
+  $("msg").textContent = `Segnate come inviate: ${r.segnate}.` + (r.saltate_mancano_verifiche.length ? ` Saltate perché mancano le verifiche: ${r.saltate_mancano_verifiche.join(", ")}.` : "");
+  refresh();
+});
+
+refresh();
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>

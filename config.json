@@ -1,0 +1,30 @@
+{
+  "citta": "Casalecchio di Reno",
+  "max_attivita": 40,
+  "categorie": {
+    "negozi": true,
+    "bar_ristoranti": true,
+    "artigiani": true
+  },
+  "escludi_catene": true,
+  "richiedi_indirizzo_completo": true,
+
+  "studio": {
+    "nome": "[Nome del tuo studio]",
+    "indirizzo": "[Via, numero, CAP, città]",
+    "partita_iva": "[Partita IVA]",
+    "email": "[email@tuodominio.it]",
+    "telefono": "[Telefono]",
+    "sito": "[tuodominio.it]",
+    "url_informativa_privacy": "[https://tuodominio.it/privacy]"
+  },
+
+  "offerta": {
+    "prezzo_realizzazione": 390,
+    "prezzo_mensile": 19,
+    "giorni_consegna": 7
+  },
+
+  "url_base_anteprime": "http://127.0.0.1:8765/p/",
+  "porta_pannello": 8765
+}

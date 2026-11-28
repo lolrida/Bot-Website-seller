@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Lettera · {{nome}}</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  @page { size: A4; margin: 18mm 20mm; }
+  body { font: 11pt/1.5 Georgia, "Times New Roman", serif; color: #1d1d1d; max-width: 170mm; margin: 0 auto; padding: 10mm 0; }
+  .mittente { font-size: 9pt; color: #555; }
+  .destinatario { margin: 14mm 0 0 90mm; }
+  .data { text-align: right; margin: 12mm 0 8mm; }
+  h1 { font-size: 13pt; margin: 0 0 6mm; }
+  .qr-box { display: flex; gap: 8mm; align-items: center; border: 1px solid #ccc; border-radius: 3mm; padding: 5mm; margin: 6mm 0; }
+  .qr-box .url { font-family: monospace; font-size: 9pt; word-break: break-all; }
+  .firma { margin-top: 10mm; }
+  .privacy { margin-top: 12mm; padding-top: 4mm; border-top: 1px solid #ccc; font: 7.5pt/1.4 system-ui, sans-serif; color: #555; }
+  @media screen { body { background: #fff; box-shadow: 0 0 0 9999px #eee; } }
+</style>
+</head>
+<body>
+  <div class="mittente">{{studio_nome}} · {{studio_indirizzo}} · P.IVA {{studio_piva}} · {{studio_email}} · {{studio_telefono}}</div>
+
+  <div class="destinatario">
+    Spett.le<br>
+    <strong>{{nome}}</strong><br>
+    {{via}} {{civico}}<br>
+    {{cap}} {{citta}}
+  </div>
+
+  <div class="data">{{citta_studio_data}}</div>
+
+  <h1>Abbiamo preparato un'anteprima del sito di {{nome}}</h1>
+
+  <p>Gentile titolare,</p>
+  <p>cercando le attività di {{categoria_minuscolo}} a {{citta}}, abbiamo notato che {{nome}} non sembra avere ancora un sito web. Molte persone, prima di uscire di casa, cercano su internet orari, indirizzo e servizi.</p>
+  <p>Per mostrarle come potrebbe essere, <strong>abbiamo già preparato un'anteprima del suo sito</strong>, con il nome, l'indirizzo e gli orari della sua attività. La può vedere dal telefono inquadrando questo codice:</p>
+
+  <div class="qr-box">
+    <div id="qr"></div>
+    <div>
+      <strong>Inquadri il codice con la fotocamera del telefono</strong><br>
+      oppure scriva questo indirizzo nel browser:<br>
+      <span class="url">{{url_anteprima}}</span>
+    </div>
+  </div>
+
+  <p>Se le piace, il sito può essere online in {{giorni_consegna}} giorni: <strong>{{prezzo_realizzazione}} € una tantum + {{prezzo_mensile}} € al mese</strong> (IVA esclusa), con dominio, hosting e piccole modifiche inclusi. Lo completiamo insieme con le sue foto e i suoi testi. Nessun obbligo e nessun costo se non le interessa.</p>
+  <p>Per rispondere basta usare il modulo in fondo all'anteprima, oppure scriverci a {{studio_email}}.</p>
+
+  <div class="firma">
+    Cordiali saluti,<br>
+    {{studio_nome}}
+  </div>
+
+  <div class="privacy">
+    <strong>Informativa sintetica (art. 14 GDPR).</strong> Titolare del trattamento: {{studio_nome}}, {{studio_indirizzo}}, {{studio_email}}. Abbiamo ricavato nome e indirizzo dell'attività da OpenStreetMap, una mappa pubblica e aperta (© OpenStreetMap contributors). Li trattiamo solo per proporle questo servizio, sulla base del nostro legittimo interesse, e li conserviamo per non più di 12 mesi. Può opporsi in qualsiasi momento e senza motivazione, chiedere l'accesso o la cancellazione dei dati scrivendo a {{studio_email}} oppure con il pulsante "Non mi interessa" nell'anteprima: non la contatteremo più. Può proporre reclamo al Garante per la protezione dei dati personali. Informativa completa: {{url_informativa}}
+  </div>
+
+  <script>
+    new QRCode(document.getElementById("qr"), { text: "{{url_anteprima}}", width: 110, height: 110, correctLevel: QRCode.CorrectLevel.M });
+  </script>
+</body>
+</html>

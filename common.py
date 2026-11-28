@@ -1,0 +1,66 @@
+"""Funzioni condivise: percorsi, configurazione, archivio delle attività (leads)."""
+import json
+import re
+import threading
+import unicodedata
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+DATA_DIR = ROOT / "data"
+OUTPUT_DIR = ROOT / "output"
+PREVIEWS_DIR = OUTPUT_DIR / "anteprime"
+LETTERS_DIR = OUTPUT_DIR / "lettere"
+TEMPLATES_DIR = ROOT / "templates"
+LEADS_FILE = DATA_DIR / "attivita.json"
+
+_lock = threading.Lock()
+
+# Stati possibili di un'attività, nell'ordine del flusso
+STATI = ["trovata", "scritta", "inviata", "risposta"]
+
+
+def now_iso() -> str:
+    return datetime.now().isoformat(timespec="seconds")
+
+
+def load_config() -> dict:
+    with open(ROOT / "config.json", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def load_leads() -> list[dict]:
+    if not LEADS_FILE.exists():
+        return []
+    with open(LEADS_FILE, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save_leads(leads: list[dict]) -> None:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = LEADS_FILE.with_suffix(".tmp")
+    with _lock:
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(leads, f, ensure_ascii=False, indent=2)
+        tmp.replace(LEADS_FILE)
+
+
+def slugify(text: str) -> str:
+    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+    text = re.sub(r"[^a-zA-Z0-9]+", "-", text).strip("-").lower()
+    return text or "attivita"
+
+
+def counts(leads: list[dict]) -> dict:
+    """Contatori del pannello: ogni stato include quelli successivi."""
+    order = {s: i for i, s in enumerate(STATI)}
+    attive = [l for l in leads if not l.get("opposizione")]
+    def at_least(stato):
+        return sum(1 for l in attive if order.get(l.get("stato"), -1) >= order[stato])
+    return {
+        "trovate": at_least("trovata"),
+        "scritte": at_least("scritta"),
+        "inviate": at_least("inviata"),
+        "risposte": at_least("risposta"),
+        "opposizioni": sum(1 for l in leads if l.get("opposizione")),
+    }

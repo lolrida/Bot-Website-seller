@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{{nome}} · Anteprima del sito</title>
+<style>
+  :root { --brand: {{colore}}; --ink: #1d2322; --soft: #5a6462; --bg: #fbfaf7; --line: #e5e1d8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 400 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+  .demo-bar { background: #1d2322; color: #fff; font-size: .85rem; padding: 10px 16px; text-align: center; }
+  .demo-bar strong { color: #ffd479; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 16px; }
+  header.hero { background: var(--brand); color: #fff; padding: 72px 0 64px; }
+  .hero .cat { text-transform: uppercase; letter-spacing: .1em; font-size: .8rem; opacity: .85; }
+  .hero h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.2rem, 6vw, 3.6rem); margin: 8px 0 12px; line-height: 1.1; }
+  .hero p { font-size: 1.2rem; max-width: 560px; opacity: .95; margin: 0 0 24px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-block; padding: 12px 22px; border-radius: 999px; font-weight: 600; text-decoration: none; }
+  .btn-light { background: #fff; color: var(--brand); }
+  .btn-outline { border: 2px solid rgba(255,255,255,.8); color: #fff; }
+  section { padding: 56px 0; }
+  h2 { font-family: Georgia, "Times New Roman", serif; font-size: 1.8rem; margin: 0 0 16px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
+  .muted { color: var(--soft); }
+  .sample { font-size: .8rem; color: var(--soft); font-style: italic; }
+  table.orari td { padding: 4px 12px 4px 0; vertical-align: top; }
+  .owner { background: #fff; border-top: 4px solid var(--brand); }
+  form { display: grid; gap: 12px; max-width: 520px; }
+  input[type=text], input[type=email], input[type=tel] { width: 100%; padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px; font: inherit; }
+  label.consent { display: flex; gap: 8px; font-size: .88rem; color: var(--soft); }
+  button { padding: 12px 20px; border: 0; border-radius: 999px; background: var(--brand); color: #fff; font: 600 1rem system-ui, sans-serif; cursor: pointer; }
+  button.secondary { background: transparent; color: var(--soft); text-decoration: underline; padding: 4px 0; font-weight: 400; }
+  .msg { display: none; padding: 12px 14px; border-radius: 10px; background: #eef5f1; }
+  footer { padding: 32px 0; font-size: .82rem; color: var(--soft); border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+
+<div class="demo-bar">
+  <strong>Anteprima dimostrativa</strong>: creata da {{studio_nome}} per mostrare come potrebbe essere il sito di {{nome}}. Non è il sito ufficiale dell'attività.
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="cat">{{categoria}} · {{citta}}</div>
+    <h1>{{nome}}</h1>
+    <p>{{frase}}</p>
+    <div class="btns">
+      {{{pulsante_telefono}}}
+      <a class="btn btn-outline" href="{{link_mappa}}" target="_blank" rel="noopener">Indicazioni</a>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap grid">
+    <div class="card">
+      <h2>Dove siamo</h2>
+      <p>{{via}} {{civico}}<br>{{cap}} {{citta}}</p>
+      <p><a href="{{link_mappa}}" target="_blank" rel="noopener">Apri la mappa</a></p>
+    </div>
+    <div class="card">
+      <h2>Orari</h2>
+      {{{orari_html}}}
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="card">
+      <h2>Chi siamo</h2>
+      <p>{{testo_chi_siamo}}</p>
+      <p class="sample">Testo di esempio: nel sito definitivo lo scriviamo insieme a te, con le tue foto.</p>
+    </div>
+  </div>
+</section>
+
+<section class="owner" id="attiva">
+  <div class="wrap">
+    <h2>Sei il titolare di {{nome}}?</h2>
+    <p class="muted">Questo sito può diventare il tuo in {{giorni_consegna}} giorni: {{prezzo_realizzazione}} € una tantum + {{prezzo_mensile}} € al mese (dominio, hosting e piccole modifiche inclusi). Prezzi IVA esclusa. Nessun obbligo.</p>
+    <form id="f" data-endpoint="{{endpoint_risposte}}" data-id="{{id}}">
+      <input type="text" name="nome" placeholder="Nome e cognome" required autocomplete="name">
+      <input type="email" name="email" placeholder="Email" autocomplete="email">
+      <input type="tel" name="telefono" placeholder="Telefono" autocomplete="tel">
+      <label class="consent"><input type="checkbox" name="privacy" required> <span>Ho letto l'<a href="{{url_informativa}}" target="_blank" rel="noopener">informativa privacy</a> e voglio essere ricontattato per questa richiesta.</span></label>
+      <button type="submit" name="tipo" value="interessato">Voglio questo sito</button>
+      <button type="button" class="secondary" id="stop">Non mi interessa: non contattatemi più</button>
+      <div class="msg" id="m" role="status"></div>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Anteprima realizzata da {{studio_nome}} · {{studio_email}} · Dati dell'attività da OpenStreetMap (© OpenStreetMap contributors, ODbL).
+  </div>
+</footer>
+
+<script>
+(function () {
+  const f = document.getElementById("f"), m = document.getElementById("m");
+  async function send(tipo, extra) {
+    const body = Object.assign({ id: f.dataset.id, tipo: tipo }, extra || {});
+    try {
+      const r = await fetch(f.dataset.endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      if (!r.ok) throw new Error();
+      return true;
+    } catch (e) { return false; }
+  }
+  f.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    if (!f.checkValidity()) { m.style.display = "block"; m.textContent = "Inserisci il nome e accetta l'informativa privacy."; return; }
+    const d = new FormData(f);
+    if (!d.get("email") && !d.get("telefono")) { m.style.display = "block"; m.textContent = "Lascia almeno un'email o un telefono."; return; }
+    const ok = await send("interessato", { nome: d.get("nome"), email: d.get("email"), telefono: d.get("telefono"), privacy: true });
+    m.style.display = "block";
+    m.textContent = ok ? "Grazie! Ti contattiamo entro un giorno lavorativo." : "Invio non riuscito. Scrivici a {{studio_email}}.";
+    if (ok) f.reset();
+  });
+  document.getElementById("stop").addEventListener("click", async function () {
+    const ok = await send("opposizione");
+    m.style.display = "block";
+    m.textContent = ok ? "Ricevuto: non ti contatteremo più e cancelleremo i dati della tua attività dal nostro elenco." : "Invio non riuscito. Scrivici a {{studio_email}} e cancelleremo i tuoi dati.";
+  });
+})();
+</script>
+</body>
+</html>
