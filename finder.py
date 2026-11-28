@@ -83,6 +83,7 @@ def to_lead(el: dict, cfg: dict) -> dict:
         "lat": lat,
         "lon": lon,
         "fonte": f"OpenStreetMap ({osm_id})",
+        "zona": cfg["citta"],
         "stato": "trovata",
         "trovata_il": now_iso(),
         "sito_verificato_assente": False,

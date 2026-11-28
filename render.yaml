@@ -15,6 +15,19 @@ services:
         sync: false
       - key: SF_DATA_DIR      # cartella sul disco persistente
         value: /var/data
+      # Dati del tuo studio per le lettere (privati: non finiscono su GitHub)
+      - key: SF_STUDIO_NOME
+        sync: false
+      - key: SF_STUDIO_EMAIL
+        sync: false
+      - key: SF_STUDIO_INDIRIZZO
+        sync: false
+      - key: SF_STUDIO_PIVA
+        sync: false
+      - key: SF_STUDIO_TELEFONO
+        sync: false
+      - key: SF_STUDIO_PRIVACY_URL
+        sync: false
     disk:
       name: dati
       mountPath: /var/data

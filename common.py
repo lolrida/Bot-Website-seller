@@ -34,7 +34,31 @@ def load_config() -> dict:
     pubblico = os.environ.get("SF_URL_PUBBLICO", "").strip().rstrip("/")
     if pubblico:
         cfg["url_base_anteprime"] = pubblico + "/p/"
+    # Dati dello studio dalle variabili d'ambiente (restano private, fuori da GitHub)
+    for campo, var in STUDIO_ENV.items():
+        valore = os.environ.get(var, "").strip()
+        if valore:
+            cfg["studio"][campo] = valore
     return cfg
+
+
+STUDIO_ENV = {
+    "nome": "SF_STUDIO_NOME",
+    "indirizzo": "SF_STUDIO_INDIRIZZO",
+    "partita_iva": "SF_STUDIO_PIVA",
+    "email": "SF_STUDIO_EMAIL",
+    "telefono": "SF_STUDIO_TELEFONO",
+    "sito": "SF_STUDIO_SITO",
+    "url_informativa_privacy": "SF_STUDIO_PRIVACY_URL",
+}
+
+
+def dati_studio_mancanti(cfg: dict) -> list[str]:
+    """Campi dello studio ancora vuoti o con il segnaposto [ ... ]."""
+    etichette = {"nome": "nome", "indirizzo": "indirizzo", "partita_iva": "partita IVA",
+                 "email": "email", "url_informativa_privacy": "link all'informativa privacy"}
+    return [etichetta for campo, etichetta in etichette.items()
+            if not cfg["studio"].get(campo) or str(cfg["studio"][campo]).startswith("[")]
 
 
 def load_leads() -> list[dict]:

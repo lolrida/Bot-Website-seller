@@ -70,7 +70,8 @@
 
     <div class="side">
       <div class="box warn" id="warn-studio" style="display:none">
-        <strong>Completa i tuoi dati.</strong> In <code>config.json</code> mancano nome, indirizzo, partita IVA ed email del tuo studio: servono per le lettere e per l'informativa privacy.
+        <strong>Promemoria, non un errore:</strong> per le lettere mancano ancora questi tuoi dati: <span id="mancanti"></span>.
+        Servono prima di spedire (non per usare il pannello). Si inseriscono su Render, in <b>Environment</b>: vedi la guida ONLINE.md.
       </div>
       <div class="box">
         <h2>Come funziona</h2>
@@ -113,7 +114,8 @@ async function api(path, body) {
 
 function render(s) {
   $("city").textContent = "Città: " + s.citta;
-  $("warn-studio").style.display = s.studio_configurato ? "none" : "block";
+  $("warn-studio").style.display = s.studio_mancanti.length ? "block" : "none";
+  $("mancanti").textContent = s.studio_mancanti.join(", ");
   for (const k of ["trovate", "scritte", "inviate", "risposte"]) {
     $("n-" + k).textContent = s.contatori[k];
     $("s-" + k).classList.toggle("done", s.contatori[k] > 0);

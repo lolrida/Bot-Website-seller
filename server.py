@@ -22,8 +22,9 @@ from pathlib import Path
 
 import finder
 import writer
-from common import (LETTERS_DIR, PREVIEWS_DIR, ROOT, counts, load_config,
-                    load_leads, now_iso, save_leads)
+from common import (LETTERS_DIR, PREVIEWS_DIR, ROOT, counts,
+                    dati_studio_mancanti, load_config, load_leads, now_iso,
+                    save_leads)
 
 SLUG_RE = re.compile(r"^[a-z0-9-]{1,120}$")
 DASHBOARD = ROOT / "dashboard" / "index.html"
@@ -123,12 +124,13 @@ class Handler(BaseHTTPRequestHandler):
             return self._file(DASHBOARD, self.PRIVATO)
         if path == "/api/stato":
             cfg = load_config()
-            leads = load_leads()
+            # Mostra solo le attività della zona attuale (quelle vecchie restano salvate)
+            leads = [l for l in load_leads() if l.get("zona", "Casalecchio di Reno") == cfg["citta"]]
             return self._json(200, {
                 "contatori": counts(leads),
                 "attivita": [summary(l) for l in leads if not l.get("opposizione")],
                 "citta": cfg["citta"],
-                "studio_configurato": not cfg["studio"]["nome"].startswith("["),
+                "studio_mancanti": dati_studio_mancanti(cfg),
             }, self.PRIVATO)
         m = re.match(r"^/lettere/([^/]+)\.html$", path)
         if m and SLUG_RE.match(m.group(1)):
@@ -232,6 +234,12 @@ def main():
     if ONLINE and not PASSWORD:
         sys.exit("ERRORE: online serve una password. Imposta la variabile SF_PASSWORD.")
     cfg = load_config()
+    # Dati dello studio o indirizzo cambiati? Ricrea anteprime e lettere con i valori attuali.
+    try:
+        if load_leads():
+            print("Aggiornamento di anteprime e lettere:", writer.run(cfg, rigenera=True), flush=True)
+    except Exception:
+        traceback.print_exc()
     host = "0.0.0.0" if ONLINE else "127.0.0.1"
     port = int(os.environ.get("PORT") or cfg.get("porta_pannello", 8765))
     httpd = ThreadingHTTPServer((host, port), Handler)
