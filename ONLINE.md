@@ -33,10 +33,9 @@ Il repository GitHub è pubblico: **non scrivere i tuoi dati in `config.json`**.
 |---|---|
 | `SF_STUDIO_NOME` | Mario Rossi Web |
 | `SF_STUDIO_EMAIL` | la tua email |
-| `SF_STUDIO_INDIRIZZO` | Via Roma 1, 40100 Bologna |
-| `SF_STUDIO_PIVA` | la partita IVA (quando l'avrai aperta) |
-| `SF_STUDIO_TELEFONO` | facoltativo |
 | `SF_STUDIO_PRIVACY_URL` | link alla tua informativa privacy completa |
+
+Partita IVA e indirizzo dello studio **non compaiono** né nelle lettere né nelle anteprime: non serve inserirli.
 
 Al riavvio il servizio rigenera da solo anteprime e lettere con i dati nuovi. Il riquadro giallo nel pannello elenca quelli che mancano ancora.
 

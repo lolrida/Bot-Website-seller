@@ -20,12 +20,6 @@ services:
         sync: false
       - key: SF_STUDIO_EMAIL
         sync: false
-      - key: SF_STUDIO_INDIRIZZO
-        sync: false
-      - key: SF_STUDIO_PIVA
-        sync: false
-      - key: SF_STUDIO_TELEFONO
-        sync: false
       - key: SF_STUDIO_PRIVACY_URL
         sync: false
     disk:

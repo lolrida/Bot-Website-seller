@@ -11,8 +11,6 @@
 
   "studio": {
     "nome": "[Nome del tuo studio]",
-    "indirizzo": "[Via, numero, CAP, città]",
-    "partita_iva": "[Partita IVA]",
     "email": "[email@tuodominio.it]",
     "telefono": "[Telefono]",
     "sito": "[tuodominio.it]",

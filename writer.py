@@ -159,8 +159,8 @@ def values_for(lead: dict, cfg: dict) -> dict:
         "orari_html": orari_html(lead.get("orari", "")),
         # JSON dentro <script>: evitiamo che "</" possa chiudere il tag
         "orari_json": json.dumps(lead.get("orari", "")).replace("</", "<\\/"),
-        "studio_nome": studio["nome"], "studio_indirizzo": studio["indirizzo"],
-        "studio_piva": studio["partita_iva"], "studio_email": studio["email"],
+        # Per scelta, partita IVA e indirizzo dello studio non compaiono in lettere e anteprime
+        "studio_nome": studio["nome"], "studio_email": studio["email"],
         "studio_telefono": studio["telefono"], "url_informativa": studio["url_informativa_privacy"],
         "prezzo_realizzazione": offerta["prezzo_realizzazione"], "prezzo_mensile": offerta["prezzo_mensile"],
         "giorni_consegna": offerta["giorni_consegna"],
