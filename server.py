@@ -23,8 +23,8 @@ from pathlib import Path
 import finder
 import writer
 from common import (LETTERS_DIR, PREVIEWS_DIR, ROOT, counts,
-                    dati_studio_mancanti, load_config, load_leads, now_iso,
-                    save_leads)
+                    dati_studio_mancanti, load_config, load_leads,
+                    motivo_non_recapitabile, now_iso, save_leads)
 
 SLUG_RE = re.compile(r"^[a-z0-9-]{1,120}$")
 DASHBOARD = ROOT / "dashboard" / "index.html"
@@ -42,7 +42,18 @@ def summary(lead: dict) -> dict:
     keys = ["id", "slug", "nome", "categoria", "via", "civico", "cap", "citta", "telefono",
             "stato", "url_anteprima", "sito_verificato_assente", "rpo_verificato",
             "opposizione", "risposta", "facebook", "cap_stimato"]
-    return {k: lead.get(k) for k in keys}
+    out = {k: lead.get(k) for k in keys}
+    out["non_recapitabile"] = bool(lead.get("non_recapitabile"))
+    out["motivo_non_recapitabile"] = motivo_non_recapitabile(lead)
+    return out
+
+
+def pronte_da_stampare(leads: list[dict], zona: str) -> list[dict]:
+    """Lettere scritte, con entrambe le verifiche e indirizzo completo."""
+    return [l for l in leads
+            if l.get("zona", "Casalecchio di Reno") == zona and l.get("stato") == "scritta"
+            and not l.get("opposizione") and l.get("sito_verificato_assente")
+            and l.get("rpo_verificato") and not motivo_non_recapitabile(l)]
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -132,7 +143,18 @@ class Handler(BaseHTTPRequestHandler):
                 "citta": cfg["citta"],
                 "studio_mancanti": dati_studio_mancanti(cfg),
                 "offerta": cfg["offerta"],
+                "pronte_da_stampare": len(pronte_da_stampare(leads, cfg["citta"])),
             }, self.PRIVATO)
+        if path == "/lettere/stampa":
+            cfg = load_config()
+            pronte = pronte_da_stampare(load_leads(), cfg["citta"])
+            if not pronte:
+                testo = ("<!doctype html><meta charset='utf-8'><body style='font:16px system-ui;padding:40px'>"
+                         "<h2>Nessuna lettera pronta</h2><p>Una lettera è pronta quando ha entrambe le spunte "
+                         "(nessun sito, Registro ok) e un indirizzo completo di CAP.</p></body>")
+                return self._send(200, testo.encode("utf-8"), "text/html; charset=utf-8", self.PRIVATO)
+            return self._send(200, writer.lettere_insieme(pronte, cfg).encode("utf-8"),
+                              "text/html; charset=utf-8", self.PRIVATO)
         m = re.match(r"^/lettere/([^/]+)\.html$", path)
         if m and SLUG_RE.match(m.group(1)):
             return self._file(LETTERS_DIR / f"{m.group(1)}.html", self.PRIVATO)
@@ -163,7 +185,7 @@ class Handler(BaseHTTPRequestHandler):
 
         if path == "/api/verifica":
             campo = data.get("campo")
-            if campo not in ("sito_verificato_assente", "rpo_verificato"):
+            if campo not in ("sito_verificato_assente", "rpo_verificato", "non_recapitabile"):
                 return self._json(400, {"errore": "campo non valido"})
             leads = load_leads()
             for l in leads:
@@ -179,7 +201,7 @@ class Handler(BaseHTTPRequestHandler):
             for l in leads:
                 if l["id"] not in ids or l["stato"] != "scritta" or l.get("opposizione"):
                     continue
-                if not (l.get("sito_verificato_assente") and l.get("rpo_verificato")):
+                if not (l.get("sito_verificato_assente") and l.get("rpo_verificato")) or motivo_non_recapitabile(l):
                     saltate.append(l["nome"])
                     continue
                 l["stato"] = "inviata"

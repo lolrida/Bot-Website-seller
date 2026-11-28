@@ -122,6 +122,10 @@
   .pill.scritta { color: var(--teal); border-color: var(--teal-dim); }
   .pill.inviata { color: var(--amber); border-color: rgba(245,200,76,.4); }
   .pill.risposta { color: var(--green); border-color: rgba(61,220,132,.45); box-shadow: 0 0 12px rgba(61,220,132,.2); }
+  .pill.ko { color: var(--red); border-color: rgba(255,90,95,.5); background: rgba(255,90,95,.08); }
+  tr.ko td { background: rgba(255,90,95,.05); }
+  tr.ko td:first-child { box-shadow: inset 3px 0 0 var(--red); }
+  .ko-card.alert { border-color: rgba(255,90,95,.45); box-shadow: 0 0 30px rgba(255,90,95,.08); }
   label.chk { display: flex; gap: 8px; align-items: center; color: var(--soft); font-size: .76rem; white-space: nowrap; margin-bottom: 4px; cursor: pointer; }
   input[type=checkbox] { accent-color: var(--teal); }
   td a { color: var(--teal); text-decoration: none; } td a:hover { text-decoration: underline; }
@@ -149,6 +153,7 @@
   <div class="chips">
     <span class="chip hot"><i style="background:#032421"></i><span id="chip-zona">Zona —</span></span>
     <span class="chip"><i style="background:var(--pink)"></i><span id="chip-offerta">Offerta —</span></span>
+    <span class="chip" id="chip-noncont" style="border-color:rgba(255,90,95,.45);color:var(--red)"><i style="background:var(--red)"></i><span id="chip-noncont-txt">— non contattate</span></span>
     <span class="chip warn" id="chip-studio" style="display:none"><i style="background:var(--amber)"></i><span id="chip-studio-txt"></span></span>
   </div>
 
@@ -184,9 +189,9 @@
         </div>
 
         <div class="stats">
-          <div class="card stat"><div class="label">Da verificare</div><div class="mid" id="k-daverif">0</div><div class="foot">lettere pronte senza spunte</div></div>
-          <div class="card stat"><div class="label">Pronte</div><div class="mid teal" id="k-pronte">0</div><div class="foot">verificate, da spedire</div></div>
-          <div class="card stat"><div class="label">Senza CAP</div><div class="mid amber" id="k-cap">0</div><div class="foot" id="k-cap-sub">indirizzo da completare</div></div>
+          <div class="card stat"><div class="label">Non contattate</div><div class="mid amber" id="k-noncont">0</div><div class="foot">lettera non ancora spedita</div></div>
+          <div class="card stat ko-card"><div class="label">Non recapitabili</div><div class="mid red" id="k-norec">0</div><div class="foot">indirizzo incompleto o segnate a mano</div></div>
+          <div class="card stat"><div class="label">Pronte</div><div class="mid teal" id="k-pronte">0</div><div class="foot">da stampare e spedire</div></div>
           <div class="card stat"><div class="label">Stato</div><div class="mid green" id="k-stato">OK</div><div class="foot" id="k-stato-sub">nessun errore</div></div>
         </div>
       </div>
@@ -223,6 +228,7 @@
       <div class="label">Attività · <span id="n-attivita">0</span></div>
       <div class="tools">
         <input id="cerca" type="search" placeholder="Cerca per nome o via…">
+        <a class="btn" id="btn-stampa" href="/lettere/stampa" target="_blank" style="text-decoration:none">STAMPA LETTERE PRONTE</a>
         <button class="btn" id="mark">SEGNA COME INVIATE</button>
       </div>
     </div>
@@ -299,15 +305,19 @@ function render(s) {
   }
 
   const scritte = att.filter(a => a.stato === "scritta");
-  const pronte = scritte.filter(a => a.sito_verificato_assente && a.rpo_verificato).length;
-  $("k-daverif").textContent = scritte.length - pronte;
+  const pronte = s.pronte_da_stampare || 0;
+  $("k-noncont").textContent = c.non_contattate;
+  $("chip-noncont-txt").textContent = `${c.non_contattate} aziende non contattate · ${c.non_recapitabili} non recapitabili`;
+  $("k-norec").textContent = c.non_recapitabili;
+  document.querySelector(".ko-card").classList.toggle("alert", c.non_recapitabili > 0);
   $("k-pronte").textContent = pronte;
-  $("k-cap").textContent = att.filter(a => !a.cap).length;
+  $("btn-stampa").textContent = `STAMPA LETTERE PRONTE (${pronte})`;
   const dubbi = att.filter(a => a.cap_stimato === "incerto" || a.cap_stimato === "stimato").length;
-  $("k-cap-sub").textContent = dubbi ? `+ ${dubbi} CAP incerti da controllare` : "indirizzo da completare";
   $("verif-stato").textContent = scritte.length ? `${pronte}/${scritte.length}` : "—";
   $("verif-stato").className = "mid " + (scritte.length && pronte === scritte.length ? "green" : "amber");
-  $("verif-sub").textContent = scritte.length ? `lettere pronte con entrambe le verifiche · ${c.opposizioni} opposizioni ricevute` : "nessuna lettera da spedire";
+  $("verif-sub").textContent = scritte.length
+    ? `lettere pronte (verificate e recapitabili) · ${dubbi} CAP da controllare · ${c.opposizioni} opposizioni`
+    : "nessuna lettera da spedire";
 
   $("n-attivita").textContent = att.length;
   disegnaTabella();
@@ -326,20 +336,24 @@ function disegnaTabella() {
   const att = stato.attivita.filter(a => !q || `${a.nome} ${a.via}`.toLowerCase().includes(q));
   if (!att.length) { $("rows").innerHTML = `<tr><td colspan="6" class="empty">${stato.attivita.length ? "Nessun risultato." : "Nessuna attività. Premi START."}</td></tr>`; return; }
   const sel = new Set([...document.querySelectorAll(".sel:checked")].map(x => x.value));
-  $("rows").innerHTML = att.map(a => `
-    <tr>
-      <td>${a.stato === "scritta" ? `<input type="checkbox" class="sel" value="${esc(a.id)}" ${sel.has(a.id) ? "checked" : ""}>` : ""}</td>
+  $("rows").innerHTML = att.map(a => {
+    const ko = a.motivo_non_recapitabile && (a.stato === "trovata" || a.stato === "scritta");
+    return `
+    <tr class="${ko ? "ko" : ""}">
+      <td>${a.stato === "scritta" && !ko ? `<input type="checkbox" class="sel" value="${esc(a.id)}" ${sel.has(a.id) ? "checked" : ""}>` : ""}</td>
       <td><div class="n">${esc(a.nome)}</div><div class="s">${esc(a.categoria)}${a.facebook ? " · ha Facebook" : ""}</div>
         ${a.risposta ? `<div class="s" style="color:var(--green)">${esc(a.risposta.nome)} · ${esc(a.risposta.email)} ${esc(a.risposta.telefono)}</div>` : ""}</td>
       <td><div>${esc(a.via)} ${esc(a.civico)}</div><div class="s">${esc(a.cap)} ${esc(a.citta)}${a.cap ? capBadge(a.cap_stimato) : ' <span style="color:var(--amber)">· CAP mancante</span>'}</div></td>
-      <td><span class="pill ${esc(a.stato)}">${esc(a.stato)}</span></td>
+      <td>${ko ? `<span class="pill ko">non recapitabile</span><div class="s" style="color:var(--red);margin-top:6px">${esc(a.motivo_non_recapitabile)}</div>` : `<span class="pill ${esc(a.stato)}">${esc(a.stato)}</span>`}</td>
       <td>
         <label class="chk"><input type="checkbox" data-id="${esc(a.id)}" data-campo="sito_verificato_assente" ${a.sito_verificato_assente ? "checked" : ""}> nessun sito</label>
         <label class="chk"><input type="checkbox" data-id="${esc(a.id)}" data-campo="rpo_verificato" ${a.rpo_verificato ? "checked" : ""}> Registro ok</label>
+        <label class="chk" style="color:var(--red)"><input type="checkbox" data-id="${esc(a.id)}" data-campo="non_recapitabile" ${a.non_recapitabile ? "checked" : ""}> non recapitabile</label>
       </td>
       <td class="s">${a.slug ? `<a href="/p/${esc(a.slug)}/" target="_blank">anteprima ↗</a><br><a href="/lettere/${esc(a.slug)}.html" target="_blank">lettera ↗</a><br>` : ""}
         <a href="https://www.google.com/search?q=${encodeURIComponent(a.nome + " " + a.citta)}" target="_blank" rel="noopener">cerca su Google ↗</a></td>
-    </tr>`).join("");
+    </tr>`;
+  }).join("");
 }
 
 async function refresh() {

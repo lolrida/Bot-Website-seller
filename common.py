@@ -80,6 +80,19 @@ def slugify(text: str) -> str:
     return text or "attivita"
 
 
+def motivo_non_recapitabile(lead: dict) -> str:
+    """Perché una lettera non può partire per posta ("" se è recapitabile)."""
+    if lead.get("non_recapitabile"):
+        return "segnata a mano (es. lettera tornata indietro)"
+    mancanti = [nome for nome, campo in (("via", "via"), ("numero civico", "civico"), ("CAP", "cap"))
+                if not str(lead.get(campo, "")).strip()]
+    if mancanti:
+        return "manca " + ", ".join(mancanti)
+    if not re.fullmatch(r"\d{5}", str(lead.get("cap", "")).strip()):
+        return "CAP non valido"
+    return ""
+
+
 def counts(leads: list[dict]) -> dict:
     """Contatori del pannello: ogni stato include quelli successivi."""
     order = {s: i for i, s in enumerate(STATI)}
@@ -92,4 +105,8 @@ def counts(leads: list[dict]) -> dict:
         "inviate": at_least("inviata"),
         "risposte": at_least("risposta"),
         "opposizioni": sum(1 for l in leads if l.get("opposizione")),
+        # Non ancora contattate: trovate o scritte, ma lettera non spedita
+        "non_contattate": sum(1 for l in attive if l.get("stato") in ("trovata", "scritta")),
+        "non_recapitabili": sum(1 for l in attive if l.get("stato") in ("trovata", "scritta")
+                                and motivo_non_recapitabile(l)),
     }

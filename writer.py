@@ -185,6 +185,17 @@ def write_one(lead: dict, cfg: dict, tpl_preview: str, tpl_letter: str) -> None:
         lead["scritta_il"] = now_iso()
 
 
+def lettere_insieme(leads: list[dict], cfg: dict | None = None) -> str:
+    """Un'unica pagina con più lettere, una per foglio A4, pronta da stampare."""
+    cfg = cfg or load_config()
+    tpl = (TEMPLATES_DIR / "lettera.html").read_text(encoding="utf-8")
+    testa, resto = tpl.split("<!--LETTERA-INIZIO-->")
+    corpo, coda = resto.split("<!--LETTERA-FINE-->")
+    lettere = "".join(render(corpo, values_for(l, cfg)) for l in leads)
+    testa = re.sub(r"<title>.*?</title>", f"<title>Lettere da stampare ({len(leads)})</title>", testa)
+    return testa + lettere + coda
+
+
 def run(cfg: dict | None = None, rigenera: bool = False) -> dict:
     cfg = cfg or load_config()
     tpl_preview = (TEMPLATES_DIR / "anteprima.html").read_text(encoding="utf-8")

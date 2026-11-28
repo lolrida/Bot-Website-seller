@@ -6,18 +6,25 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
   @page { size: A4; margin: 18mm 20mm; }
-  body { font: 11pt/1.5 Georgia, "Times New Roman", serif; color: #1d1d1d; max-width: 170mm; margin: 0 auto; padding: 10mm 0; }
+  body { margin: 0; color: #1d1d1d; }
+  .lettera { font: 11pt/1.5 Georgia, "Times New Roman", serif; max-width: 170mm; margin: 0 auto; padding: 10mm 0; }
+  .lettera + .lettera { break-before: page; page-break-before: always; }
   .destinatario { margin: 4mm 0 0 90mm; }
   .data { text-align: right; margin: 12mm 0 8mm; }
   h1 { font-size: 13pt; margin: 0 0 6mm; }
-  .qr-box { display: flex; gap: 8mm; align-items: center; border: 1px solid #ccc; border-radius: 3mm; padding: 5mm; margin: 6mm 0; }
+  .qr-box { display: flex; gap: 8mm; align-items: center; border: 1px solid #ccc; border-radius: 3mm; padding: 5mm; margin: 6mm 0; break-inside: avoid; }
   .qr-box .url { font-family: monospace; font-size: 9pt; word-break: break-all; }
   .firma { margin-top: 10mm; }
   .privacy { margin-top: 12mm; padding-top: 4mm; border-top: 1px solid #ccc; font: 7.5pt/1.4 system-ui, sans-serif; color: #555; }
-  @media screen { body { background: #fff; box-shadow: 0 0 0 9999px #eee; } }
+  @media screen {
+    body { background: #e9e9e9; padding: 16px 0; }
+    .lettera { background: #fff; padding: 16mm 20mm; margin: 0 auto 16px; box-shadow: 0 2px 10px rgba(0,0,0,.12); max-width: 210mm; }
+  }
 </style>
 </head>
 <body>
+<!--LETTERA-INIZIO-->
+<div class="lettera">
   <div class="destinatario">
     Spett.le<br>
     <strong>{{nome}}</strong><br>
@@ -34,7 +41,7 @@
   <p>Per mostrarle come potrebbe essere, <strong>abbiamo già preparato un'anteprima del suo sito</strong>, con il nome, l'indirizzo e gli orari della sua attività. La può vedere dal telefono inquadrando questo codice:</p>
 
   <div class="qr-box">
-    <div id="qr"></div>
+    <div class="qr" data-url="{{url_anteprima}}"></div>
     <div>
       <strong>Inquadri il codice con la fotocamera del telefono</strong><br>
       oppure scriva questo indirizzo nel browser:<br>
@@ -53,9 +60,11 @@
   <div class="privacy">
     <strong>Informativa sintetica (art. 14 GDPR).</strong> Titolare del trattamento: {{studio_nome}}, contattabile all'indirizzo email {{studio_email}}. Abbiamo ricavato nome e indirizzo dell'attività da OpenStreetMap, una mappa pubblica e aperta (© OpenStreetMap contributors). Li trattiamo solo per proporle questo servizio, sulla base del nostro legittimo interesse, e li conserviamo per non più di 12 mesi. Può opporsi in qualsiasi momento e senza motivazione, chiedere l'accesso o la cancellazione dei dati scrivendo a {{studio_email}} oppure con il pulsante "Non mi interessa" nell'anteprima: non la contatteremo più. Può proporre reclamo al Garante per la protezione dei dati personali. Informativa completa: {{url_informativa}}
   </div>
-
-  <script>
-    new QRCode(document.getElementById("qr"), { text: "{{url_anteprima}}", width: 110, height: 110, correctLevel: QRCode.CorrectLevel.M });
-  </script>
+</div>
+<!--LETTERA-FINE-->
+<script>
+  document.querySelectorAll(".qr[data-url]").forEach(el =>
+    new QRCode(el, { text: el.dataset.url, width: 110, height: 110, correctLevel: QRCode.CorrectLevel.M }));
+</script>
 </body>
 </html>
