@@ -3,162 +3,378 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shop Finder</title>
+<meta name="theme-color" content="#060b0d">
+<title>Shop Finder · Pannello</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0f1626; --panel: #142036; --panel-2: #1a2a45; --line: #2a3d5e;
-    --ink: #e8f1ff; --soft: #93a7c4; --glow: #9fe3f0; --ok: #7ee2a8; --warn: #ffcf6e; --bad: #ff8a80;
+    --bg: #060b0d; --panel: #0b1417; --panel-2: #0e1a1e; --line: #16302f; --line-2: #1d3d3b;
+    --ink: #d9ecea; --soft: #7f9a98; --mute: #4f6a68;
+    --teal: #2ee6c9; --teal-dim: #13544b; --green: #3ddc84; --red: #ff5a5f; --amber: #f5c84c; --pink: #ff5c8a;
+    --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+    --num: "Oswald", "Arial Narrow", sans-serif;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: radial-gradient(1200px 600px at 50% -200px, #1d2f55, var(--bg)); color: var(--ink);
-         font: 400 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; min-height: 100vh; }
-  .wrap { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
-  .top { display: grid; grid-template-columns: 380px 1fr; gap: 24px; align-items: start; }
-  @media (max-width: 860px) { .top { grid-template-columns: 1fr; } }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: var(--bg); color: var(--ink); font: 400 14px/1.55 var(--mono);
+    background-image:
+      linear-gradient(rgba(46,230,201,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(46,230,201,.035) 1px, transparent 1px),
+      radial-gradient(1200px 600px at 70% -10%, rgba(46,230,201,.08), transparent 60%);
+    background-size: 32px 32px, 32px 32px, 100% 100%;
+  }
+  .wrap { max-width: 1500px; margin: 0 auto; padding: 22px 28px 60px; }
+  .label { font-size: .72rem; letter-spacing: .28em; text-transform: uppercase; color: var(--soft); }
 
-  .machine { background: var(--panel); border: 2px solid rgba(159,227,240,.55); border-radius: 22px; padding: 22px;
-             box-shadow: 0 0 40px rgba(159,227,240,.18), inset 0 0 30px rgba(159,227,240,.05); }
-  .machine h1 { text-align: center; letter-spacing: .08em; font-size: 1.15rem; color: var(--glow); margin: 0 0 14px; }
-  .start { display: block; width: 100%; padding: 14px; border: 0; border-radius: 999px; background: var(--glow); color: #0f1626;
-           font: 800 1.3rem system-ui, sans-serif; letter-spacing: .04em; cursor: pointer; box-shadow: 0 0 24px rgba(159,227,240,.45); }
-  .start:disabled { opacity: .6; cursor: wait; }
-  .city { text-align: center; color: var(--soft); font-size: .85rem; margin: 8px 0 16px; }
-  .step { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; margin-bottom: 10px;
-          background: rgba(255,255,255,.03); border: 1px solid transparent; }
-  .step.done { background: rgba(159,227,240,.08); border-color: rgba(159,227,240,.35); }
-  .dot { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--soft); display: grid; place-items: center; flex: none; font-size: .8rem; }
-  .step.done .dot { background: var(--glow); border-color: var(--glow); color: #0f1626; font-weight: 800; }
-  .step .lbl { flex: 1; }
-  .step .lbl b { display: block; letter-spacing: .06em; }
-  .step .lbl span { color: var(--soft); font-size: .8rem; }
-  .step .num { font-size: 2rem; font-weight: 800; min-width: 2ch; text-align: right; }
-  .msg { font-size: .85rem; color: var(--soft); text-align: center; min-height: 1.4em; margin-top: 6px; }
+  /* HEADER */
+  header { display: flex; align-items: center; gap: 36px; padding-bottom: 18px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .logo { display: flex; align-items: center; gap: 14px; }
+  .logo-mark { color: var(--teal); letter-spacing: -2px; font-size: 1.1rem; filter: drop-shadow(0 0 6px rgba(46,230,201,.6)); }
+  .logo b { display: block; color: var(--teal); font-size: 1.05rem; letter-spacing: .3em; font-weight: 700; text-shadow: 0 0 14px rgba(46,230,201,.35); }
+  .logo small { display: block; color: var(--soft); font-size: .7rem; letter-spacing: .3em; }
+  nav { display: flex; gap: 6px; }
+  nav button { background: none; border: 1px solid transparent; color: var(--soft); font: 700 .78rem var(--mono); letter-spacing: .25em; padding: 9px 16px; border-radius: 8px; cursor: pointer; }
+  nav button:hover { color: var(--ink); }
+  nav button.on { color: var(--teal); background: rgba(46,230,201,.08); border-color: var(--teal-dim); }
+  .live { margin-left: auto; display: flex; align-items: center; gap: 10px; border: 1px solid var(--line-2); border-radius: 999px; padding: 6px 14px; font-size: .75rem; letter-spacing: .2em; font-weight: 700; }
+  .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 0 rgba(61,220,132,.7); animation: pulse 2s infinite; }
+  .pulse.off { background: var(--red); animation: none; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 8px rgba(61,220,132,0); } 100% { box-shadow: 0 0 0 0 rgba(61,220,132,0); } }
 
-  .side h2 { font-size: 1.05rem; margin: 0 0 10px; }
-  .box { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
-  .box ol { margin: 0; padding-left: 20px; color: var(--soft); }
-  .box li { margin-bottom: 6px; }
-  .warn { border-color: rgba(255,207,110,.5); }
-  .warn strong { color: var(--warn); }
+  /* CHIPS */
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 18px; }
+  .chip { display: flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line-2); font-size: .8rem; color: var(--ink); }
+  .chip i { width: 9px; height: 9px; border-radius: 2px; display: block; }
+  .chip.hot { background: var(--teal); color: #032421; border-color: var(--teal); font-weight: 700; }
+  .chip.warn { border-color: rgba(245,200,76,.45); color: var(--amber); }
 
-  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: .9rem; }
-  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { color: var(--soft); font-weight: 500; font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; }
-  .tablewrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 4px 12px 12px; }
-  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: .78rem; background: var(--panel-2); }
-  .pill.scritta { color: var(--glow); } .pill.inviata { color: var(--warn); } .pill.risposta { color: var(--ok); }
-  a { color: var(--glow); }
-  label.chk { display: flex; gap: 6px; align-items: center; font-size: .82rem; color: var(--soft); white-space: nowrap; }
-  .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 22px 0 6px; }
-  button.sec { background: var(--panel-2); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 9px 16px; font: inherit; cursor: pointer; }
-  .small { font-size: .8rem; color: var(--soft); }
+  /* GRID */
+  .grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 1100px) { .grid { grid-template-columns: 1fr; } }
+  .col { display: grid; gap: 16px; }
+  .card { position: relative; background: linear-gradient(180deg, var(--panel-2), var(--panel)); border: 1px solid var(--line); border-radius: 14px; padding: 22px 22px 20px; overflow: hidden; }
+  .card::after { content: ""; position: absolute; right: -30px; top: -30px; width: 90px; height: 90px; border-radius: 50%; background: radial-gradient(circle, rgba(46,230,201,.12), transparent 70%); }
+  .corners::before, .corners > .c2 { content: ""; position: absolute; width: 16px; height: 16px; border-color: var(--teal-dim); border-style: solid; }
+  .corners::before { left: 10px; top: 10px; border-width: 1px 0 0 1px; }
+  .corners > .c2 { right: 10px; bottom: 10px; border-width: 0 1px 1px 0; }
+
+  .big { font-family: var(--num); font-weight: 600; font-size: clamp(3.2rem, 6vw, 4.8rem); line-height: 1; margin: 16px 0 10px; letter-spacing: -.01em; }
+  .mid { font-family: var(--num); font-weight: 600; font-size: 2.3rem; line-height: 1.05; margin: 10px 0 6px; }
+  .teal { color: var(--teal); text-shadow: 0 0 22px rgba(46,230,201,.35); }
+  .green { color: var(--green); } .red { color: var(--red); } .amber { color: var(--amber); }
+  .sub { color: var(--ink); font-size: .9rem; }
+  .sub b { font-weight: 700; }
+  .foot { color: var(--soft); font-size: .78rem; margin-top: 14px; letter-spacing: .02em; }
+
+  /* FUNNEL */
+  .funnel { display: grid; gap: 12px; margin-top: 22px; }
+  .frow { display: grid; grid-template-columns: 96px 1fr 54px; gap: 12px; align-items: center; font-size: .78rem; }
+  .frow span:first-child { color: var(--soft); letter-spacing: .18em; }
+  .bar { height: 10px; border-radius: 999px; background: rgba(255,255,255,.04); overflow: hidden; }
+  .bar > div { height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, var(--teal-dim), var(--teal)); box-shadow: 0 0 12px rgba(46,230,201,.5); transition: width 1s cubic-bezier(.2,.7,.2,1); }
+  .frow b { text-align: right; font-weight: 700; }
+
+  /* STATS */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  @media (max-width: 700px) { .stats { grid-template-columns: 1fr 1fr; } }
+  .stat .mid { font-size: 2.6rem; }
+  .stat .foot { margin-top: 6px; }
+
+  /* RADAR */
+  .radar-card { text-align: center; padding: 34px 26px 30px; }
+  .radar { width: 210px; height: 210px; margin: 6px auto 22px; border-radius: 50%; position: relative;
+           background: radial-gradient(circle, transparent 32%, rgba(46,230,201,.12) 33%, transparent 34%, transparent 63%, rgba(46,230,201,.12) 64%, transparent 65%), radial-gradient(circle, #0b1c1d, #071012);
+           border: 1px solid var(--teal-dim); box-shadow: inset 0 0 40px rgba(46,230,201,.08), 0 0 50px rgba(46,230,201,.06); }
+  .radar::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, rgba(46,230,201,.45), rgba(46,230,201,0) 70deg, transparent 360deg); animation: sweep 4s linear infinite; }
+  .radar.fast::before { animation-duration: 1.1s; }
+  .radar::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(46,230,201,.12); }
+  @keyframes sweep { to { transform: rotate(360deg); } }
+  .blip { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 10px var(--teal); animation: blink 2.4s infinite; }
+  @keyframes blink { 50% { opacity: .2; } }
+  .radar-card h2 { font-family: var(--num); font-weight: 600; font-size: 1.9rem; margin: 0 0 8px; letter-spacing: .01em; }
+  .radar-card p { color: var(--soft); max-width: 460px; margin: 0 auto 22px; font-size: .9rem; }
+  .start { background: var(--teal); color: #032421; border: 0; border-radius: 10px; padding: 14px 34px; font: 700 .95rem var(--mono); letter-spacing: .3em; cursor: pointer; box-shadow: 0 0 30px rgba(46,230,201,.35); transition: transform .15s, box-shadow .15s; }
+  .start:hover { transform: translateY(-1px); box-shadow: 0 0 44px rgba(46,230,201,.55); }
+  .start:disabled { opacity: .55; cursor: wait; }
+  .msg { min-height: 1.4em; margin-top: 14px; color: var(--teal); font-size: .82rem; }
+
+  .howto ol { margin: 14px 0 0; padding-left: 20px; color: var(--soft); font-size: .84rem; }
+  .howto li { margin-bottom: 8px; } .howto li b { color: var(--ink); }
+
+  /* TABLE */
+  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tools { display: flex; gap: 10px; flex-wrap: wrap; }
+  .tools input { background: var(--panel); border: 1px solid var(--line-2); border-radius: 8px; color: var(--ink); padding: 9px 12px; font: inherit; min-width: 220px; }
+  .btn { background: rgba(46,230,201,.08); border: 1px solid var(--teal-dim); color: var(--teal); border-radius: 8px; padding: 9px 14px; font: 700 .78rem var(--mono); letter-spacing: .14em; cursor: pointer; }
+  .btn:hover { background: rgba(46,230,201,.16); }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+  table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+  th { text-align: left; padding: 14px 14px; color: var(--mute); font-weight: 500; font-size: .7rem; letter-spacing: .24em; text-transform: uppercase; border-bottom: 1px solid var(--line); background: rgba(46,230,201,.02); }
+  td { padding: 14px; border-bottom: 1px solid rgba(29,61,59,.5); vertical-align: top; }
+  tr:hover td { background: rgba(46,230,201,.03); }
+  td .n { font-weight: 700; color: var(--ink); }
+  td .s { color: var(--soft); font-size: .76rem; }
+  .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; border: 1px solid; }
+  .pill.trovata { color: var(--soft); border-color: var(--line-2); }
+  .pill.scritta { color: var(--teal); border-color: var(--teal-dim); }
+  .pill.inviata { color: var(--amber); border-color: rgba(245,200,76,.4); }
+  .pill.risposta { color: var(--green); border-color: rgba(61,220,132,.45); box-shadow: 0 0 12px rgba(61,220,132,.2); }
+  label.chk { display: flex; gap: 8px; align-items: center; color: var(--soft); font-size: .76rem; white-space: nowrap; margin-bottom: 4px; cursor: pointer; }
+  input[type=checkbox] { accent-color: var(--teal); }
+  td a { color: var(--teal); text-decoration: none; } td a:hover { text-decoration: underline; }
+  .empty { text-align: center; color: var(--soft); padding: 40px; }
+
+  .view { display: none; } .view.on { display: block; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top">
-    <div class="machine">
-      <h1>SHOP FINDER</h1>
-      <button class="start" id="start">▶ START</button>
-      <div class="city" id="city">—</div>
-      <div class="step" id="s-trovate"><div class="dot">✓</div><div class="lbl"><b>TROVATE</b><span>attività senza sito web</span></div><div class="num" id="n-trovate">0</div></div>
-      <div class="step" id="s-scritte"><div class="dot">✓</div><div class="lbl"><b>SCRITTE</b><span>anteprima + lettera per ciascuna</span></div><div class="num" id="n-scritte">0</div></div>
-      <div class="step" id="s-inviate"><div class="dot">✓</div><div class="lbl"><b>INVIATE</b><span>lettere spedite per posta</span></div><div class="num" id="n-inviate">0</div></div>
-      <div class="step" id="s-risposte"><div class="dot">✓</div><div class="lbl"><b>RISPOSTE</b><span>titolari interessati</span></div><div class="num" id="n-risposte">0</div></div>
-      <div class="msg" id="msg"></div>
+  <header>
+    <div class="logo">
+      <span class="logo-mark">◆◆◆</span>
+      <div><b>SHOP·FINDER</b><small id="sottotitolo">— · ANTEPRIME SITI</small></div>
     </div>
+    <nav>
+      <button class="on" data-view="v-live">LIVE</button>
+      <button data-view="v-attivita">ATTIVITÀ</button>
+      <button data-view="v-guida">GUIDA</button>
+    </nav>
+    <div class="live"><span class="pulse" id="pulse"></span><span id="live-txt">LIVE · —</span></div>
+  </header>
 
-    <div class="side">
-      <div class="box warn" id="warn-studio" style="display:none">
-        <strong>Promemoria, non un errore:</strong> per le lettere mancano ancora questi tuoi dati: <span id="mancanti"></span>.
-        Servono prima di spedire (non per usare il pannello). Si inseriscono su Render, in <b>Environment</b>: vedi la guida ONLINE.md.
+  <div class="chips">
+    <span class="chip hot"><i style="background:#032421"></i><span id="chip-zona">Zona —</span></span>
+    <span class="chip"><i style="background:var(--pink)"></i><span id="chip-offerta">Offerta —</span></span>
+    <span class="chip warn" id="chip-studio" style="display:none"><i style="background:var(--amber)"></i><span id="chip-studio-txt"></span></span>
+  </div>
+
+  <!-- VISTA LIVE -->
+  <div class="view on" id="v-live">
+    <div class="grid">
+      <div class="col">
+        <div class="card corners"><span class="c2"></span>
+          <div class="label">Titolari interessati · <span id="zona-lbl">—</span></div>
+          <div class="big teal" id="big-risposte">0</div>
+          <div class="sub"><b id="s-trovate">0</b> trovate &nbsp; <b id="s-scritte">0</b> scritte &nbsp; <b id="s-inviate">0</b> inviate &nbsp; tasso di risposta <b id="s-tasso">—</b></div>
+          <div class="funnel">
+            <div class="frow"><span>TROVATE</span><div class="bar"><div id="f-trovate"></div></div><b id="fv-trovate">0</b></div>
+            <div class="frow"><span>SCRITTE</span><div class="bar"><div id="f-scritte"></div></div><b id="fv-scritte">0</b></div>
+            <div class="frow"><span>INVIATE</span><div class="bar"><div id="f-inviate"></div></div><b id="fv-inviate">0</b></div>
+            <div class="frow"><span>RISPOSTE</span><div class="bar"><div id="f-risposte"></div></div><b id="fv-risposte">0</b></div>
+          </div>
+          <div class="foot">Ogni attività passa da trovata → scritta (anteprima + lettera) → inviata (lettera spedita) → risposta (modulo compilato).</div>
+        </div>
+
+        <div class="card">
+          <div class="label">Valore potenziale</div>
+          <div class="mid" id="valore">0 €</div>
+          <div class="sub" id="valore-sub">se tutti gli interessati attivano il sito</div>
+          <div class="foot">Stima, non incasso: conta solo i titolari che hanno compilato il modulo. IVA esclusa.</div>
+        </div>
+
+        <div class="card">
+          <div class="label">Verifiche prima dell'invio</div>
+          <div class="mid" id="verif-stato">—</div>
+          <div class="sub" id="verif-sub">—</div>
+          <div class="foot">Ogni lettera può partire solo se il sito è stato verificato assente e il Registro delle Opposizioni controllato.</div>
+        </div>
+
+        <div class="stats">
+          <div class="card stat"><div class="label">Da verificare</div><div class="mid" id="k-daverif">0</div><div class="foot">lettere pronte senza spunte</div></div>
+          <div class="card stat"><div class="label">Pronte</div><div class="mid teal" id="k-pronte">0</div><div class="foot">verificate, da spedire</div></div>
+          <div class="card stat"><div class="label">Senza CAP</div><div class="mid amber" id="k-cap">0</div><div class="foot">indirizzo da completare</div></div>
+          <div class="card stat"><div class="label">Stato</div><div class="mid green" id="k-stato">OK</div><div class="foot" id="k-stato-sub">nessun errore</div></div>
+        </div>
       </div>
-      <div class="box">
-        <h2>Come funziona</h2>
+
+      <div class="col">
+        <div class="card corners radar-card"><span class="c2"></span>
+          <div class="radar" id="radar">
+            <span class="blip" style="left:68%;top:22%"></span>
+            <span class="blip" style="left:30%;top:58%;animation-delay:.8s"></span>
+            <span class="blip" style="left:58%;top:70%;animation-delay:1.6s"></span>
+          </div>
+          <h2 id="radar-title">In ascolto</h2>
+          <p id="radar-txt">Premi START per cercare su OpenStreetMap le attività senza sito web e preparare per ognuna anteprima e lettera.</p>
+          <button class="start" id="start">▶ START</button>
+          <div class="msg" id="msg"></div>
+        </div>
+
+        <div class="card howto">
+          <div class="label">Prossimi passi</div>
+          <ol>
+            <li><b>START</b> trova nuove attività nella zona e scrive anteprima e lettera.</li>
+            <li>Nella scheda <b>ATTIVITÀ</b> verifica che non abbiano un sito e controlla il Registro delle Opposizioni.</li>
+            <li>Stampa o spedisci le lettere, poi <b>segnale come inviate</b>.</li>
+            <li>Le <b>risposte</b> arrivano da sole quando un titolare compila il modulo.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VISTA ATTIVITÀ -->
+  <div class="view" id="v-attivita">
+    <div class="panel-head">
+      <div class="label">Attività · <span id="n-attivita">0</span></div>
+      <div class="tools">
+        <input id="cerca" type="search" placeholder="Cerca per nome o via…">
+        <button class="btn" id="mark">SEGNA COME INVIATE</button>
+      </div>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th></th><th>Attività</th><th>Indirizzo</th><th>Stato</th><th>Verifiche</th><th>Link</th></tr></thead>
+        <tbody id="rows"><tr><td colspan="6" class="empty">Nessuna attività. Premi START.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- VISTA GUIDA -->
+  <div class="view" id="v-guida">
+    <div class="grid">
+      <div class="card howto"><div class="label">Come funziona</div>
         <ol>
-          <li><b>START</b> cerca su OpenStreetMap le attività senza sito nella città di <code>config.json</code> e scrive per ognuna anteprima e lettera.</li>
-          <li>Prima di spedire, per ogni attività: <b>verifica che non abbia davvero un sito</b> (cerca il nome su Google) e <b>controlla il Registro delle Opposizioni</b>.</li>
-          <li>Stampa o carica le lettere sul servizio postale, poi premi <b>Segna come inviate</b>.</li>
-          <li>Quando un titolare compila il modulo dell'anteprima, il contatore <b>Risposte</b> sale da solo.</li>
+          <li><b>TROVA</b> · cerca su OpenStreetMap negozi, bar, ristoranti e artigiani della zona senza sito web (escluse le catene).</li>
+          <li><b>SCRIVE</b> · per ognuno crea un'anteprima del sito e una lettera con QR che porta all'anteprima.</li>
+          <li><b>INVIO</b> · la lettera si spedisce per posta dopo le due verifiche.</li>
+          <li><b>RISPOSTE</b> · chi è interessato compila il modulo nell'anteprima; chi non lo è può chiedere di non essere più contattato.</li>
         </ol>
       </div>
-      <div class="box small">
-        Le anteprime sono pagine dimostrative non indicizzate e dichiarano di non essere il sito ufficiale dell'attività.
-        Chi preme "Non mi interessa" viene tolto dall'elenco e non viene più contattato.
+      <div class="card howto"><div class="label">Regole</div>
+        <ol>
+          <li>Le anteprime dichiarano sempre di <b>non essere il sito ufficiale</b> e non compaiono su Google.</li>
+          <li>Nessuna email o messaggio automatico: <b>solo lettere</b>, dopo il controllo del Registro delle Opposizioni.</li>
+          <li>Chi preme "Non mi interessa" viene <b>cancellato</b> e non viene più contattato.</li>
+          <li>Prima del primo invio reale: <b>parere di un legale</b>.</li>
+        </ol>
       </div>
     </div>
-  </div>
-
-  <div class="bar">
-    <h2 style="margin:0">Attività</h2>
-    <div>
-      <button class="sec" id="mark">Segna come inviate le selezionate</button>
-    </div>
-  </div>
-  <div class="tablewrap">
-    <table>
-      <thead><tr><th></th><th>Attività</th><th>Indirizzo</th><th>Stato</th><th>Verifiche prima dell'invio</th><th>Link</th></tr></thead>
-      <tbody id="rows"><tr><td colspan="6" class="small">Nessuna attività. Premi START.</td></tr></tbody>
-    </table>
   </div>
 </div>
 
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur = n => n.toLocaleString("it-IT", { maximumFractionDigits: 0 }) + " €";
+let ultimo = 0, stato = null, ok = true;
 
 async function api(path, body) {
   const r = await fetch(path, body ? { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body) } : {});
   return r.json();
 }
 
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === b.dataset.view));
+});
+
 function render(s) {
-  $("city").textContent = "Città: " + s.citta;
-  $("warn-studio").style.display = s.studio_mancanti.length ? "block" : "none";
-  $("mancanti").textContent = s.studio_mancanti.join(", ");
+  stato = s;
+  const c = s.contatori, att = s.attivita;
+  $("sottotitolo").textContent = `${s.citta.toUpperCase()} · ANTEPRIME SITI`;
+  $("chip-zona").textContent = `Zona ${s.citta}`;
+  $("zona-lbl").textContent = s.citta;
+  if (s.offerta) $("chip-offerta").textContent = `Offerta ${s.offerta.prezzo_realizzazione} € + ${s.offerta.prezzo_mensile} €/mese`;
+  $("chip-studio").style.display = s.studio_mancanti.length ? "flex" : "none";
+  $("chip-studio-txt").textContent = "Per le lettere mancano: " + s.studio_mancanti.join(", ");
+
+  $("big-risposte").textContent = c.risposte;
+  for (const k of ["trovate", "scritte", "inviate"]) $("s-" + k).textContent = c[k];
+  $("s-tasso").textContent = c.inviate ? (100 * c.risposte / c.inviate).toFixed(1).replace(".", ",") + "%" : "—";
+  const max = Math.max(1, c.trovate);
   for (const k of ["trovate", "scritte", "inviate", "risposte"]) {
-    $("n-" + k).textContent = s.contatori[k];
-    $("s-" + k).classList.toggle("done", s.contatori[k] > 0);
+    $("f-" + k).style.width = (100 * c[k] / max) + "%";
+    $("fv-" + k).textContent = c[k];
   }
-  if (!s.attivita.length) return;
-  const selected = new Set([...document.querySelectorAll(".sel:checked")].map(c => c.value));
-  $("rows").innerHTML = s.attivita.map(a => `
+
+  if (s.offerta) {
+    const una = c.risposte * s.offerta.prezzo_realizzazione, mese = c.risposte * s.offerta.prezzo_mensile;
+    $("valore").textContent = eur(una);
+    $("valore-sub").textContent = `+ ${eur(mese)} al mese · ${c.risposte} interessati`;
+  }
+
+  const scritte = att.filter(a => a.stato === "scritta");
+  const pronte = scritte.filter(a => a.sito_verificato_assente && a.rpo_verificato).length;
+  $("k-daverif").textContent = scritte.length - pronte;
+  $("k-pronte").textContent = pronte;
+  $("k-cap").textContent = att.filter(a => !a.cap).length;
+  $("verif-stato").textContent = scritte.length ? `${pronte}/${scritte.length}` : "—";
+  $("verif-stato").className = "mid " + (scritte.length && pronte === scritte.length ? "green" : "amber");
+  $("verif-sub").textContent = scritte.length ? `lettere pronte con entrambe le verifiche · ${c.opposizioni} opposizioni ricevute` : "nessuna lettera da spedire";
+
+  $("n-attivita").textContent = att.length;
+  disegnaTabella();
+}
+
+function disegnaTabella() {
+  if (!stato) return;
+  const q = $("cerca").value.trim().toLowerCase();
+  const att = stato.attivita.filter(a => !q || `${a.nome} ${a.via}`.toLowerCase().includes(q));
+  if (!att.length) { $("rows").innerHTML = `<tr><td colspan="6" class="empty">${stato.attivita.length ? "Nessun risultato." : "Nessuna attività. Premi START."}</td></tr>`; return; }
+  const sel = new Set([...document.querySelectorAll(".sel:checked")].map(x => x.value));
+  $("rows").innerHTML = att.map(a => `
     <tr>
-      <td>${a.stato === "scritta" ? `<input type="checkbox" class="sel" value="${esc(a.id)}" ${selected.has(a.id) ? "checked" : ""}>` : ""}</td>
-      <td><b>${esc(a.nome)}</b><br><span class="small">${esc(a.categoria)}${a.facebook ? " · ha Facebook" : ""}</span>
-        ${a.risposta ? `<br><span class="small" style="color:var(--ok)">${esc(a.risposta.nome)} · ${esc(a.risposta.email)} ${esc(a.risposta.telefono)}</span>` : ""}</td>
-      <td class="small">${esc(a.via)} ${esc(a.civico)}<br>${esc(a.cap)} ${esc(a.citta)}${a.cap ? "" : `<br><span style="color:var(--warn)">⚠ CAP mancante: aggiungilo alla lettera</span>`}</td>
+      <td>${a.stato === "scritta" ? `<input type="checkbox" class="sel" value="${esc(a.id)}" ${sel.has(a.id) ? "checked" : ""}>` : ""}</td>
+      <td><div class="n">${esc(a.nome)}</div><div class="s">${esc(a.categoria)}${a.facebook ? " · ha Facebook" : ""}</div>
+        ${a.risposta ? `<div class="s" style="color:var(--green)">${esc(a.risposta.nome)} · ${esc(a.risposta.email)} ${esc(a.risposta.telefono)}</div>` : ""}</td>
+      <td><div>${esc(a.via)} ${esc(a.civico)}</div><div class="s">${esc(a.cap)} ${esc(a.citta)}${a.cap ? "" : ' <span style="color:var(--amber)">· CAP mancante</span>'}</div></td>
       <td><span class="pill ${esc(a.stato)}">${esc(a.stato)}</span></td>
       <td>
-        <label class="chk"><input type="checkbox" data-id="${esc(a.id)}" data-campo="sito_verificato_assente" ${a.sito_verificato_assente ? "checked" : ""}> nessun sito (verificato)</label>
-        <label class="chk"><input type="checkbox" data-id="${esc(a.id)}" data-campo="rpo_verificato" ${a.rpo_verificato ? "checked" : ""}> Registro Opposizioni ok</label>
+        <label class="chk"><input type="checkbox" data-id="${esc(a.id)}" data-campo="sito_verificato_assente" ${a.sito_verificato_assente ? "checked" : ""}> nessun sito</label>
+        <label class="chk"><input type="checkbox" data-id="${esc(a.id)}" data-campo="rpo_verificato" ${a.rpo_verificato ? "checked" : ""}> Registro ok</label>
       </td>
-      <td class="small">${a.slug ? `<a href="/p/${esc(a.slug)}/" target="_blank">anteprima</a><br><a href="/lettere/${esc(a.slug)}.html" target="_blank">lettera</a>` : ""}
-        <br><a href="https://www.google.com/search?q=${encodeURIComponent(a.nome + " " + a.citta)}" target="_blank" rel="noopener">cerca su Google</a></td>
+      <td class="s">${a.slug ? `<a href="/p/${esc(a.slug)}/" target="_blank">anteprima ↗</a><br><a href="/lettere/${esc(a.slug)}.html" target="_blank">lettera ↗</a><br>` : ""}
+        <a href="https://www.google.com/search?q=${encodeURIComponent(a.nome + " " + a.citta)}" target="_blank" rel="noopener">cerca su Google ↗</a></td>
     </tr>`).join("");
 }
 
-async function refresh() { render(await api("/api/stato")); }
+async function refresh() {
+  try {
+    render(await api("/api/stato"));
+    ultimo = Date.now(); ok = true;
+    $("k-stato").textContent = "OK"; $("k-stato").className = "mid green"; $("k-stato-sub").textContent = "nessun errore";
+  } catch (e) {
+    ok = false;
+    $("k-stato").textContent = "OFF"; $("k-stato").className = "mid red"; $("k-stato-sub").textContent = "pannello non raggiungibile";
+  }
+}
+
+setInterval(() => {
+  $("pulse").className = "pulse" + (ok ? "" : " off");
+  $("live-txt").textContent = ok && ultimo ? `LIVE · ${Math.round((Date.now() - ultimo) / 1000)}s` : "OFFLINE";
+}, 1000);
 
 $("start").addEventListener("click", async () => {
-  $("start").disabled = true; $("msg").textContent = "Ricerca in corso su OpenStreetMap…";
+  $("start").disabled = true; $("radar").classList.add("fast");
+  $("radar-title").textContent = "Ricerca in corso";
+  $("radar-txt").textContent = "Sto leggendo la mappa di OpenStreetMap e preparo anteprime e lettere. Può richiedere fino a un minuto.";
+  $("msg").textContent = "";
   try {
     const r = await api("/api/start", {});
-    $("msg").textContent = r.ok ? `Trovate ${r.trovate_ora} nuove attività, scritte ${r.scritte_ora} anteprime e lettere.` : r.errore;
+    $("msg").textContent = r.ok ? `+${r.trovate_ora} nuove attività · ${r.scritte_ora} anteprime e lettere scritte` : r.errore;
   } catch (e) { $("msg").textContent = "Errore di collegamento con il pannello."; }
-  $("start").disabled = false; refresh();
+  $("start").disabled = false; $("radar").classList.remove("fast");
+  $("radar-title").textContent = "In ascolto";
+  $("radar-txt").textContent = "Premi START per cercare altre attività senza sito web nella zona.";
+  refresh();
 });
 
 $("rows").addEventListener("change", async e => {
   const t = e.target;
-  if (t.dataset.campo) await api("/api/verifica", { id: t.dataset.id, campo: t.dataset.campo, valore: t.checked });
+  if (t.dataset.campo) { await api("/api/verifica", { id: t.dataset.id, campo: t.dataset.campo, valore: t.checked }); refresh(); }
 });
+$("cerca").addEventListener("input", disegnaTabella);
 
 $("mark").addEventListener("click", async () => {
   const ids = [...document.querySelectorAll(".sel:checked")].map(c => c.value);
-  if (!ids.length) { $("msg").textContent = "Seleziona prima le attività a cui hai spedito la lettera."; return; }
+  if (!ids.length) { alert("Seleziona prima le attività a cui hai spedito la lettera."); return; }
   const r = await api("/api/segna-inviate", { ids });
-  $("msg").textContent = `Segnate come inviate: ${r.segnate}.` + (r.saltate_mancano_verifiche.length ? ` Saltate perché mancano le verifiche: ${r.saltate_mancano_verifiche.join(", ")}.` : "");
+  alert(`Segnate come inviate: ${r.segnate}.` + (r.saltate_mancano_verifiche.length ? `\nSaltate perché mancano le verifiche: ${r.saltate_mancano_verifiche.join(", ")}.` : ""));
   refresh();
 });
 

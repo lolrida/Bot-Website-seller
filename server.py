@@ -131,6 +131,7 @@ class Handler(BaseHTTPRequestHandler):
                 "attivita": [summary(l) for l in leads if not l.get("opposizione")],
                 "citta": cfg["citta"],
                 "studio_mancanti": dati_studio_mancanti(cfg),
+                "offerta": cfg["offerta"],
             }, self.PRIVATO)
         m = re.match(r"^/lettere/([^/]+)\.html$", path)
         if m and SLUG_RE.match(m.group(1)):
