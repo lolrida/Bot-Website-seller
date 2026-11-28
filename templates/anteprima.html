@@ -88,6 +88,8 @@
       <input type="text" name="nome" placeholder="Nome e cognome" required autocomplete="name">
       <input type="email" name="email" placeholder="Email" autocomplete="email">
       <input type="tel" name="telefono" placeholder="Telefono" autocomplete="tel">
+      <input type="text" name="sito_web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+
       <label class="consent"><input type="checkbox" name="privacy" required> <span>Ho letto l'<a href="{{url_informativa}}" target="_blank" rel="noopener">informativa privacy</a> e voglio essere ricontattato per questa richiesta.</span></label>
       <button type="submit" name="tipo" value="interessato">Voglio questo sito</button>
       <button type="button" class="secondary" id="stop">Non mi interessa: non contattatemi più</button>
@@ -118,7 +120,7 @@
     if (!f.checkValidity()) { m.style.display = "block"; m.textContent = "Inserisci il nome e accetta l'informativa privacy."; return; }
     const d = new FormData(f);
     if (!d.get("email") && !d.get("telefono")) { m.style.display = "block"; m.textContent = "Lascia almeno un'email o un telefono."; return; }
-    const ok = await send("interessato", { nome: d.get("nome"), email: d.get("email"), telefono: d.get("telefono"), privacy: true });
+    const ok = await send("interessato", { nome: d.get("nome"), email: d.get("email"), telefono: d.get("telefono"), sito_web: d.get("sito_web"), privacy: true });
     m.style.display = "block";
     m.textContent = ok ? "Grazie! Ti contattiamo entro un giorno lavorativo." : "Invio non riuscito. Scrivici a {{studio_email}}.";
     if (ok) f.reset();

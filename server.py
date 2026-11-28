@@ -1,12 +1,22 @@
-"""Pannello di controllo locale: START, contatori, anteprime, lettere e risposte.
+"""Pannello di controllo: START, contatori, anteprime, lettere e risposte.
 
-Avvio:  python server.py   poi apri http://127.0.0.1:8765
-Il server ascolta solo su questo computer (127.0.0.1).
+Sul tuo computer:  python server.py   poi apri http://127.0.0.1:8765
+Online (es. Render): il server legge la porta dalla variabile PORT e
+richiede la password impostata in SF_PASSWORD.
+
+Pagine pubbliche (senza password): le anteprime /p/... e l'invio del modulo
+/api/risposta. Tutto il resto (pannello, lettere, comandi) è protetto.
 """
+import base64
 import json
+import os
 import re
+import secrets
 import shutil
+import sys
+import time
 import traceback
+from collections import defaultdict, deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -18,6 +28,14 @@ from common import (LETTERS_DIR, PREVIEWS_DIR, ROOT, counts, load_config,
 SLUG_RE = re.compile(r"^[a-z0-9-]{1,120}$")
 DASHBOARD = ROOT / "dashboard" / "index.html"
 
+UTENTE = os.environ.get("SF_UTENTE", "admin")
+PASSWORD = os.environ.get("SF_PASSWORD", "")
+ONLINE = bool(os.environ.get("PORT"))
+
+# Limite di invii del modulo pubblico: massimo 10 all'ora per indirizzo IP
+_invii = defaultdict(deque)
+LIMITE_INVII, FINESTRA = 10, 3600
+
 
 def summary(lead: dict) -> dict:
     keys = ["id", "slug", "nome", "categoria", "via", "civico", "cap", "citta", "telefono",
@@ -27,29 +45,35 @@ def summary(lead: dict) -> dict:
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "ShopFinder/0.1"
+    server_version = "ShopFinder/0.2"
 
-    def log_message(self, fmt, *args):  # log sintetico
-        print("[%s] %s" % (self.log_date_time_string(), fmt % args))
+    def log_message(self, fmt, *args):
+        print("[%s] %s" % (self.log_date_time_string(), fmt % args), flush=True)
 
-    # --- risposte HTTP ---
-    def _send(self, code: int, body: bytes, ctype: str):
+    # --- utilità ---
+    def _ip(self) -> str:
+        # L'ultimo indirizzo è quello visto dal proxy del servizio online (non falsificabile dal visitatore)
+        return (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[-1].strip()
+
+    def _send(self, code: int, body: bytes, ctype: str, extra: dict | None = None):
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        for k, v in (extra or {}).items():
+            self.send_header(k, v)
         self.end_headers()
         self.wfile.write(body)
 
-    def _json(self, code: int, obj):
-        self._send(code, json.dumps(obj, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
+    def _json(self, code: int, obj, extra: dict | None = None):
+        self._send(code, json.dumps(obj, ensure_ascii=False).encode("utf-8"),
+                   "application/json; charset=utf-8", extra)
 
-    def _file(self, path: Path):
+    def _file(self, path: Path, extra: dict | None = None):
         if not path.is_file():
             return self._json(404, {"errore": "non trovato"})
-        self._send(200, path.read_bytes(), "text/html; charset=utf-8")
+        self._send(200, path.read_bytes(), "text/html; charset=utf-8", extra)
 
     def _body(self) -> dict:
         n = int(self.headers.get("Content-Length") or 0)
@@ -58,14 +82,45 @@ class Handler(BaseHTTPRequestHandler):
         raw = self.rfile.read(n) if n else b"{}"
         return json.loads(raw or b"{}")
 
+    def _autorizzato(self) -> bool:
+        if not PASSWORD:
+            return True  # uso solo locale, senza password
+        h = self.headers.get("Authorization", "")
+        if not h.startswith("Basic "):
+            return False
+        try:
+            utente, _, pw = base64.b64decode(h[6:]).decode("utf-8").partition(":")
+        except Exception:
+            return False
+        return secrets.compare_digest(utente, UTENTE) and secrets.compare_digest(pw, PASSWORD)
+
+    def _chiedi_password(self):
+        self._send(401, "Accesso riservato".encode(), "text/plain; charset=utf-8",
+                   {"WWW-Authenticate": 'Basic realm="Shop Finder", charset="UTF-8"'})
+
+    CORS = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Content-Type",
+            "Access-Control-Allow-Methods": "POST, OPTIONS"}
+    PRIVATO = {"X-Frame-Options": "DENY", "Cache-Control": "no-store"}
+
     def do_OPTIONS(self):
-        self._send(204, b"", "text/plain")
+        self._send(204, b"", "text/plain", self.CORS)
 
     # --- GET ---
     def do_GET(self):
         path = self.path.split("?", 1)[0]
+
+        # Pagine pubbliche
+        if path == "/robots.txt":
+            return self._send(200, b"User-agent: *\nDisallow: /\n", "text/plain")
+        m = re.match(r"^/p/([^/]+)/?$", path)
+        if m and SLUG_RE.match(m.group(1)):
+            return self._file(PREVIEWS_DIR / m.group(1) / "index.html", {"X-Robots-Tag": "noindex, nofollow"})
+
+        # Da qui in poi serve la password
+        if not self._autorizzato():
+            return self._chiedi_password()
         if path in ("/", "/index.html"):
-            return self._file(DASHBOARD)
+            return self._file(DASHBOARD, self.PRIVATO)
         if path == "/api/stato":
             cfg = load_config()
             leads = load_leads()
@@ -74,13 +129,10 @@ class Handler(BaseHTTPRequestHandler):
                 "attivita": [summary(l) for l in leads if not l.get("opposizione")],
                 "citta": cfg["citta"],
                 "studio_configurato": not cfg["studio"]["nome"].startswith("["),
-            })
-        m = re.match(r"^/p/([^/]+)/?$", path)
-        if m and SLUG_RE.match(m.group(1)):
-            return self._file(PREVIEWS_DIR / m.group(1) / "index.html")
+            }, self.PRIVATO)
         m = re.match(r"^/lettere/([^/]+)\.html$", path)
         if m and SLUG_RE.match(m.group(1)):
-            return self._file(LETTERS_DIR / f"{m.group(1)}.html")
+            return self._file(LETTERS_DIR / f"{m.group(1)}.html", self.PRIVATO)
         return self._json(404, {"errore": "non trovato"})
 
     # --- POST ---
@@ -90,6 +142,12 @@ class Handler(BaseHTTPRequestHandler):
             data = self._body()
         except Exception:
             return self._json(400, {"errore": "dati non validi"})
+
+        if path == "/api/risposta":  # pubblico: modulo delle anteprime
+            return self._risposta(data)
+
+        if not self._autorizzato():
+            return self._chiedi_password()
 
         if path == "/api/start":
             try:
@@ -127,43 +185,58 @@ class Handler(BaseHTTPRequestHandler):
             save_leads(leads)
             return self._json(200, {"ok": True, "segnate": segnate, "saltate_mancano_verifiche": saltate})
 
-        if path == "/api/risposta":
-            leads = load_leads()
-            lead = next((l for l in leads if l["id"] == data.get("id")), None)
-            if not lead:
-                return self._json(404, {"errore": "attività non trovata"})
-            if data.get("tipo") == "opposizione":
-                # Teniamo solo l'identificativo, per non ricontattare mai più l'attività.
-                slug = lead.get("slug", "")
-                lead.clear()
-                lead.update({"id": data["id"], "stato": "opposizione", "opposizione": True,
-                             "opposizione_il": now_iso()})
-                if SLUG_RE.match(slug):
-                    shutil.rmtree(PREVIEWS_DIR / slug, ignore_errors=True)
-                    (LETTERS_DIR / f"{slug}.html").unlink(missing_ok=True)
-                save_leads(leads)
-                return self._json(200, {"ok": True})
-            if not data.get("privacy"):
-                return self._json(400, {"errore": "consenso privacy mancante"})
-            lead["stato"] = "risposta"
-            lead["risposta"] = {
-                "nome": str(data.get("nome", ""))[:120],
-                "email": str(data.get("email", ""))[:160],
-                "telefono": str(data.get("telefono", ""))[:40],
-                "consenso_privacy": True,
-                "il": now_iso(),
-            }
-            save_leads(leads)
-            return self._json(200, {"ok": True})
-
         return self._json(404, {"errore": "non trovato"})
+
+    def _risposta(self, data: dict):
+        # Campo trappola invisibile: lo compilano solo i programmi automatici di spam
+        if data.get("sito_web"):
+            return self._json(200, {"ok": True}, self.CORS)
+        ip, adesso = self._ip(), time.time()
+        coda = _invii[ip]
+        while coda and adesso - coda[0] > FINESTRA:
+            coda.popleft()
+        if len(coda) >= LIMITE_INVII:
+            return self._json(429, {"errore": "troppi invii, riprova più tardi"}, self.CORS)
+        coda.append(adesso)
+
+        leads = load_leads()
+        lead = next((l for l in leads if l["id"] == data.get("id")), None)
+        if not lead:
+            return self._json(404, {"errore": "attività non trovata"}, self.CORS)
+        if data.get("tipo") == "opposizione":
+            # Teniamo solo l'identificativo, per non ricontattare mai più l'attività.
+            slug = lead.get("slug", "")
+            lead.clear()
+            lead.update({"id": data["id"], "stato": "opposizione", "opposizione": True,
+                         "opposizione_il": now_iso()})
+            if SLUG_RE.match(slug):
+                shutil.rmtree(PREVIEWS_DIR / slug, ignore_errors=True)
+                (LETTERS_DIR / f"{slug}.html").unlink(missing_ok=True)
+            save_leads(leads)
+            return self._json(200, {"ok": True}, self.CORS)
+        if not data.get("privacy"):
+            return self._json(400, {"errore": "consenso privacy mancante"}, self.CORS)
+        lead["stato"] = "risposta"
+        lead["risposta"] = {
+            "nome": str(data.get("nome", ""))[:120],
+            "email": str(data.get("email", ""))[:160],
+            "telefono": str(data.get("telefono", ""))[:40],
+            "consenso_privacy": True,
+            "il": now_iso(),
+        }
+        save_leads(leads)
+        return self._json(200, {"ok": True}, self.CORS)
 
 
 def main():
+    if ONLINE and not PASSWORD:
+        sys.exit("ERRORE: online serve una password. Imposta la variabile SF_PASSWORD.")
     cfg = load_config()
-    port = int(cfg.get("porta_pannello", 8765))
-    httpd = ThreadingHTTPServer(("127.0.0.1", port), Handler)
-    print(f"Pannello attivo su http://127.0.0.1:{port}  (Ctrl+C per fermare)")
+    host = "0.0.0.0" if ONLINE else "127.0.0.1"
+    port = int(os.environ.get("PORT") or cfg.get("porta_pannello", 8765))
+    httpd = ThreadingHTTPServer((host, port), Handler)
+    print(f"Pannello attivo su http://{'127.0.0.1' if not ONLINE else host}:{port}"
+          f"{'  (protetto da password)' if PASSWORD else ''}", flush=True)
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:

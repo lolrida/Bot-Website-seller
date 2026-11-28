@@ -1,5 +1,6 @@
 """Funzioni condivise: percorsi, configurazione, archivio delle attività (leads)."""
 import json
+import os
 import re
 import threading
 import unicodedata
@@ -7,8 +8,10 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-DATA_DIR = ROOT / "data"
-OUTPUT_DIR = ROOT / "output"
+# Online i dati vanno su un disco persistente: SF_DATA_DIR indica dove (es. /var/data)
+_BASE = Path(os.environ["SF_DATA_DIR"]) if os.environ.get("SF_DATA_DIR") else ROOT
+DATA_DIR = _BASE / "data"
+OUTPUT_DIR = _BASE / "output"
 PREVIEWS_DIR = OUTPUT_DIR / "anteprime"
 LETTERS_DIR = OUTPUT_DIR / "lettere"
 TEMPLATES_DIR = ROOT / "templates"
@@ -26,7 +29,12 @@ def now_iso() -> str:
 
 def load_config() -> dict:
     with open(ROOT / "config.json", encoding="utf-8") as f:
-        return json.load(f)
+        cfg = json.load(f)
+    # Online: l'indirizzo pubblico del sito (es. https://shop-finder.onrender.com)
+    pubblico = os.environ.get("SF_URL_PUBBLICO", "").strip().rstrip("/")
+    if pubblico:
+        cfg["url_base_anteprime"] = pubblico + "/p/"
+    return cfg
 
 
 def load_leads() -> list[dict]:

@@ -1,0 +1,21 @@
+# Configurazione per Render (render.com): crea il servizio online con un clic ("Blueprint").
+# Costo indicativo: piano Starter ~7 $/mese + disco 1 GB ~0,25 $/mese (verifica su render.com/pricing).
+services:
+  - type: web
+    name: shop-finder
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: python server.py
+    healthCheckPath: /robots.txt
+    envVars:
+      - key: SF_PASSWORD      # password del pannello: la scegli tu nella pagina di Render
+        sync: false
+      - key: SF_URL_PUBBLICO  # indirizzo del sito, es. https://shop-finder.onrender.com
+        sync: false
+      - key: SF_DATA_DIR      # cartella sul disco persistente
+        value: /var/data
+    disk:
+      name: dati
+      mountPath: /var/data
+      sizeGB: 1
