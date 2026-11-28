@@ -186,7 +186,7 @@
         <div class="stats">
           <div class="card stat"><div class="label">Da verificare</div><div class="mid" id="k-daverif">0</div><div class="foot">lettere pronte senza spunte</div></div>
           <div class="card stat"><div class="label">Pronte</div><div class="mid teal" id="k-pronte">0</div><div class="foot">verificate, da spedire</div></div>
-          <div class="card stat"><div class="label">Senza CAP</div><div class="mid amber" id="k-cap">0</div><div class="foot">indirizzo da completare</div></div>
+          <div class="card stat"><div class="label">Senza CAP</div><div class="mid amber" id="k-cap">0</div><div class="foot" id="k-cap-sub">indirizzo da completare</div></div>
           <div class="card stat"><div class="label">Stato</div><div class="mid green" id="k-stato">OK</div><div class="foot" id="k-stato-sub">nessun errore</div></div>
         </div>
       </div>
@@ -303,12 +303,21 @@ function render(s) {
   $("k-daverif").textContent = scritte.length - pronte;
   $("k-pronte").textContent = pronte;
   $("k-cap").textContent = att.filter(a => !a.cap).length;
+  const dubbi = att.filter(a => a.cap_stimato === "incerto" || a.cap_stimato === "stimato").length;
+  $("k-cap-sub").textContent = dubbi ? `+ ${dubbi} CAP incerti da controllare` : "indirizzo da completare";
   $("verif-stato").textContent = scritte.length ? `${pronte}/${scritte.length}` : "—";
   $("verif-stato").className = "mid " + (scritte.length && pronte === scritte.length ? "green" : "amber");
   $("verif-sub").textContent = scritte.length ? `lettere pronte con entrambe le verifiche · ${c.opposizioni} opposizioni ricevute` : "nessuna lettera da spedire";
 
   $("n-attivita").textContent = att.length;
   disegnaTabella();
+}
+
+function capBadge(tipo) {
+  if (!tipo) return "";
+  if (tipo === "confermato") return ' <span style="color:var(--teal)" title="Ricerca per indirizzo e per posizione danno lo stesso CAP">· CAP confermato</span>';
+  if (tipo === "incerto") return ' <span style="color:var(--red)" title="Le due ricerche danno CAP diversi: controllalo prima di spedire">· CAP incerto, controlla</span>';
+  return ' <span style="color:var(--amber)" title="Trovato con una sola ricerca: controllalo prima di spedire">· CAP stimato</span>';
 }
 
 function disegnaTabella() {
@@ -322,7 +331,7 @@ function disegnaTabella() {
       <td>${a.stato === "scritta" ? `<input type="checkbox" class="sel" value="${esc(a.id)}" ${sel.has(a.id) ? "checked" : ""}>` : ""}</td>
       <td><div class="n">${esc(a.nome)}</div><div class="s">${esc(a.categoria)}${a.facebook ? " · ha Facebook" : ""}</div>
         ${a.risposta ? `<div class="s" style="color:var(--green)">${esc(a.risposta.nome)} · ${esc(a.risposta.email)} ${esc(a.risposta.telefono)}</div>` : ""}</td>
-      <td><div>${esc(a.via)} ${esc(a.civico)}</div><div class="s">${esc(a.cap)} ${esc(a.citta)}${a.cap ? "" : ' <span style="color:var(--amber)">· CAP mancante</span>'}</div></td>
+      <td><div>${esc(a.via)} ${esc(a.civico)}</div><div class="s">${esc(a.cap)} ${esc(a.citta)}${a.cap ? capBadge(a.cap_stimato) : ' <span style="color:var(--amber)">· CAP mancante</span>'}</div></td>
       <td><span class="pill ${esc(a.stato)}">${esc(a.stato)}</span></td>
       <td>
         <label class="chk"><input type="checkbox" data-id="${esc(a.id)}" data-campo="sito_verificato_assente" ${a.sito_verificato_assente ? "checked" : ""}> nessun sito</label>
@@ -352,11 +361,11 @@ setInterval(() => {
 $("start").addEventListener("click", async () => {
   $("start").disabled = true; $("radar").classList.add("fast");
   $("radar-title").textContent = "Ricerca in corso";
-  $("radar-txt").textContent = "Sto leggendo la mappa di OpenStreetMap e preparo anteprime e lettere. Può richiedere fino a un minuto.";
+  $("radar-txt").textContent = "Sto leggendo la mappa di OpenStreetMap, cerco i CAP mancanti e preparo anteprime e lettere. Può richiedere un paio di minuti.";
   $("msg").textContent = "";
   try {
     const r = await api("/api/start", {});
-    $("msg").textContent = r.ok ? `+${r.trovate_ora} nuove attività · ${r.scritte_ora} anteprime e lettere scritte` : r.errore;
+    $("msg").textContent = r.ok ? `+${r.trovate_ora} nuove attività · ${r.scritte_ora} anteprime e lettere scritte` + (r.cap_stimati ? ` · ${r.cap_stimati} CAP stimati` : "") : r.errore;
   } catch (e) { $("msg").textContent = "Errore di collegamento con il pannello."; }
   $("start").disabled = false; $("radar").classList.remove("fast");
   $("radar-title").textContent = "In ascolto";

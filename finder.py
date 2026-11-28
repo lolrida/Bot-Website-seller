@@ -13,6 +13,7 @@ import urllib.request
 
 from categories import categoria
 from common import load_config, load_leads, now_iso, save_leads, slugify
+from postcode import completa_cap
 
 OVERPASS_URLS = [
     "https://overpass-api.de/api/interpreter",
@@ -109,7 +110,11 @@ def run(cfg: dict | None = None) -> dict:
         known.add(lead["id"])
         nuove += 1
     save_leads(leads)
-    return {"trovate_ora": nuove, "totale": len(leads), "risultati_mappa": len(elements)}
+    # CAP mancanti: stima dalla posizione sulla mappa (1 richiesta al secondo)
+    cap_stimati = completa_cap(leads, cfg["citta"])
+    save_leads(leads)
+    return {"trovate_ora": nuove, "totale": len(leads), "risultati_mappa": len(elements),
+            "cap_stimati": cap_stimati}
 
 
 if __name__ == "__main__":

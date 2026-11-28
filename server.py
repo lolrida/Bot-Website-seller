@@ -41,7 +41,7 @@ LIMITE_INVII, FINESTRA = 10, 3600
 def summary(lead: dict) -> dict:
     keys = ["id", "slug", "nome", "categoria", "via", "civico", "cap", "citta", "telefono",
             "stato", "url_anteprima", "sito_verificato_assente", "rpo_verificato",
-            "opposizione", "risposta", "facebook"]
+            "opposizione", "risposta", "facebook", "cap_stimato"]
     return {k: lead.get(k) for k in keys}
 
 
