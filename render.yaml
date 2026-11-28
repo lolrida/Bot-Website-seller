@@ -20,6 +20,11 @@ services:
         sync: false
       - key: SF_STUDIO_EMAIL
         sync: false
+      # Email automatica dalla tua Gmail a chi compila il modulo (password per le app di Google)
+      - key: SF_GMAIL_UTENTE
+        sync: false
+      - key: SF_GMAIL_APP_PASSWORD
+        sync: false
       - key: SF_STUDIO_PRIVACY_URL
         sync: false
     disk:

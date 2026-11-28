@@ -154,6 +154,7 @@
     <span class="chip hot"><i style="background:#032421"></i><span id="chip-zona">Zona —</span></span>
     <span class="chip"><i style="background:var(--pink)"></i><span id="chip-offerta">Offerta —</span></span>
     <span class="chip" id="chip-noncont" style="border-color:rgba(255,90,95,.45);color:var(--red)"><i style="background:var(--red)"></i><span id="chip-noncont-txt">— non contattate</span></span>
+    <span class="chip warn" id="chip-email" style="display:none"><i style="background:var(--amber)"></i>Email automatica non attiva: collega Gmail su Render</span>
     <span class="chip warn" id="chip-studio" style="display:none"><i style="background:var(--amber)"></i><span id="chip-studio-txt"></span></span>
   </div>
 
@@ -286,6 +287,7 @@ function render(s) {
   $("chip-zona").textContent = `Zona ${s.citta}`;
   $("zona-lbl").textContent = s.citta;
   if (s.offerta) $("chip-offerta").textContent = `Offerta ${s.offerta.prezzo_realizzazione} € + ${s.offerta.prezzo_mensile} €/mese`;
+  $("chip-email").style.display = s.email_configurata ? "none" : "flex";
   $("chip-studio").style.display = s.studio_mancanti.length ? "flex" : "none";
   $("chip-studio-txt").textContent = "Per le lettere mancano: " + s.studio_mancanti.join(", ");
 
@@ -323,6 +325,13 @@ function render(s) {
   disegnaTabella();
 }
 
+function emailBadge(stato) {
+  const m = { "inviata": ["var(--teal)", "✉ email di conferma inviata"], "in invio": ["var(--soft)", "✉ email in invio…"],
+              "nessuna email": ["var(--soft)", "✉ ha lasciato solo il telefono"], "non configurata": ["var(--amber)", "✉ email automatica non attiva"],
+              "errore": ["var(--red)", "✉ invio email non riuscito"] }[stato];
+  return m ? `<div class="s" style="color:${m[0]}">${m[1]}</div>` : "";
+}
+
 function capBadge(tipo) {
   if (!tipo) return "";
   if (tipo === "confermato") return ' <span style="color:var(--teal)" title="Ricerca per indirizzo e per posizione danno lo stesso CAP">· CAP confermato</span>';
@@ -342,7 +351,7 @@ function disegnaTabella() {
     <tr class="${ko ? "ko" : ""}">
       <td>${a.stato === "scritta" && !ko ? `<input type="checkbox" class="sel" value="${esc(a.id)}" ${sel.has(a.id) ? "checked" : ""}>` : ""}</td>
       <td><div class="n">${esc(a.nome)}</div><div class="s">${esc(a.categoria)}${a.facebook ? " · ha Facebook" : ""}</div>
-        ${a.risposta ? `<div class="s" style="color:var(--green)">${esc(a.risposta.nome)} · ${esc(a.risposta.email)} ${esc(a.risposta.telefono)}</div>` : ""}</td>
+        ${a.risposta ? `<div class="s" style="color:var(--green)">${esc(a.risposta.nome)} · ${esc(a.risposta.email)} ${esc(a.risposta.telefono)}</div>${emailBadge(a.risposta.email_auto)}` : ""}</td>
       <td><div>${esc(a.via)} ${esc(a.civico)}</div><div class="s">${esc(a.cap)} ${esc(a.citta)}${a.cap ? capBadge(a.cap_stimato) : ' <span style="color:var(--amber)">· CAP mancante</span>'}</div></td>
       <td>${ko ? `<span class="pill ko">non recapitabile</span><div class="s" style="color:var(--red);margin-top:6px">${esc(a.motivo_non_recapitabile)}</div>` : `<span class="pill ${esc(a.stato)}">${esc(a.stato)}</span>`}</td>
       <td>

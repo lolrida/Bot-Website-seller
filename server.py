@@ -21,6 +21,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import finder
+import mailer
 import writer
 from common import (LETTERS_DIR, PREVIEWS_DIR, ROOT, counts,
                     dati_studio_mancanti, load_config, load_leads,
@@ -144,6 +145,7 @@ class Handler(BaseHTTPRequestHandler):
                 "studio_mancanti": dati_studio_mancanti(cfg),
                 "offerta": cfg["offerta"],
                 "pronte_da_stampare": len(pronte_da_stampare(leads, cfg["citta"])),
+                "email_configurata": mailer.configurato(),
             }, self.PRIVATO)
         if path == "/lettere/stampa":
             cfg = load_config()
@@ -241,6 +243,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, {"ok": True}, self.CORS)
         if not data.get("privacy"):
             return self._json(400, {"errore": "consenso privacy mancante"}, self.CORS)
+        # Una sola email automatica per attività: evita che il modulo venga usato per inviare spam
+        gia_inviata = (lead.get("risposta") or {}).get("email_auto")
         lead["stato"] = "risposta"
         lead["risposta"] = {
             "nome": str(data.get("nome", ""))[:120],
@@ -248,8 +252,20 @@ class Handler(BaseHTTPRequestHandler):
             "telefono": str(data.get("telefono", ""))[:40],
             "consenso_privacy": True,
             "il": now_iso(),
+            "email_auto": gia_inviata or "in invio",
         }
         save_leads(leads)
+        if not gia_inviata:
+            lead_id = lead["id"]
+
+            def al_termine(stato: str):
+                tutte = load_leads()
+                for l in tutte:
+                    if l["id"] == lead_id and l.get("risposta"):
+                        l["risposta"]["email_auto"] = stato
+                save_leads(tutte)
+
+            mailer.gestisci_risposta(dict(lead), dict(lead["risposta"]), load_config(), al_termine)
         return self._json(200, {"ok": True}, self.CORS)
 
 

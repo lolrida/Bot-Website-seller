@@ -39,6 +39,19 @@ Partita IVA e indirizzo dello studio **non compaiono** né nelle lettere né nel
 
 Al riavvio il servizio rigenera da solo anteprime e lettere con i dati nuovi. Il riquadro giallo nel pannello elenca quelli che mancano ancora.
 
+## Email automatica a chi compila il modulo (Gmail)
+
+Quando un titolare compila il modulo dell'anteprima, il sistema gli manda **dalla tua Gmail** un'email di conferma con i prossimi passi, e manda **a te** un avviso con i suoi contatti. Solo a chi compila il modulo: mai a negozi che non l'hanno chiesto. Una sola email per attività.
+
+1. Attiva la **verifica in due passaggi** sul tuo account Google (myaccount.google.com → Sicurezza).
+2. Sempre in Sicurezza, cerca **"Password per le app"**, crea una password chiamata "Shop Finder" e copia le 16 lettere.
+3. Su Render, **Environment**, aggiungi:
+   - `SF_GMAIL_UTENTE` = il tuo indirizzo Gmail
+   - `SF_GMAIL_APP_PASSWORD` = le 16 lettere (senza spazi)
+4. **Save Changes**. Nel pannello sparisce l'etichetta gialla "Email automatica non attiva".
+
+La password per le app non è la password del tuo account: puoi revocarla quando vuoi dalla stessa pagina di Google. Non scriverla in chat né nel codice.
+
 ## Da sapere
 - Le attività trovate sul tuo PC **non** vengono copiate online: online si parte da zero premendo START.
 - Ogni volta che aggiorno il codice su GitHub, Render lo rimette online da solo.
