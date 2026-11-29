@@ -109,3 +109,71 @@ def gestisci_risposta(lead: dict, risposta: dict, cfg: dict, al_termine) -> None
             stato = "errore"
         al_termine(stato)
     threading.Thread(target=lavoro, daemon=True).start()
+
+
+# --- Richieste dalla pagina pubblica /cerca (chi le compila chiede di essere ricontattato) ---
+
+def testo_conferma_richiesta(richiesta: dict, cfg: dict) -> tuple[str, str]:
+    studio, offerta = cfg["studio"], cfg["offerta"]
+    nome = richiesta.get("nome") or "titolare"
+    attivita = richiesta.get("attivita") or "la tua attività"
+    oggetto = f"Il sito di {attivita}: abbiamo ricevuto la tua richiesta"
+    testo = f"""Gentile {nome},
+
+grazie per averci scritto. Abbiamo ricevuto la tua richiesta per il sito di {attivita}.
+
+Ecco come procediamo:
+1. Ti contattiamo entro un giorno lavorativo.
+2. Prepariamo un'anteprima gratuita del sito, da guardare con calma e senza impegno.
+3. Se ti piace, in {offerta['giorni_consegna']} giorni il sito è online.
+
+Costo: {offerta['prezzo_realizzazione']} € una tantum + {offerta['prezzo_mensile']} € al mese (IVA esclusa), con dominio, hosting e piccole modifiche inclusi. Nessun obbligo finché non decidi di partire.
+
+Per qualsiasi domanda puoi rispondere direttamente a questa email.
+
+Cordiali saluti,
+{studio['nome']}
+
+---
+Ricevi questa email perché hai compilato il modulo sulla nostra pagina chiedendo di essere ricontattato.
+Se non desideri altre comunicazioni, rispondi scrivendo "NO" e non ti scriveremo più.
+Informativa privacy: {studio.get('url_informativa_privacy', '')}
+"""
+    return oggetto, testo
+
+
+def testo_notifica_richiesta(richiesta: dict) -> tuple[str, str]:
+    oggetto = f"Nuova richiesta dalla pagina: {richiesta.get('attivita') or 'attività'}"
+    testo = f"""Qualcuno ha compilato il modulo della pagina pubblica (Cerca la tua attività).
+
+Attività: {richiesta.get('attivita', '')}
+Nome: {richiesta.get('nome', '')}
+Email: {richiesta.get('email', '') or '-'}
+Telefono: {richiesta.get('telefono', '') or '-'}
+Messaggio: {richiesta.get('messaggio', '') or '-'}
+
+Ricontattalo entro un giorno lavorativo.
+"""
+    return oggetto, testo
+
+
+def gestisci_richiesta(richiesta: dict, cfg: dict, al_termine) -> None:
+    """Come gestisci_risposta, per le richieste arrivate dalla pagina /cerca."""
+    def lavoro():
+        if not configurato():
+            al_termine("non configurata")
+            return
+        stato = "nessuna email"
+        try:
+            email = (richiesta.get("email") or "").strip()
+            if EMAIL_RE.match(email):
+                oggetto, testo = testo_conferma_richiesta(richiesta, cfg)
+                invia(email, oggetto, testo, cfg["studio"]["nome"])
+                stato = "inviata"
+            oggetto, testo = testo_notifica_richiesta(richiesta)
+            invia(os.environ["SF_GMAIL_UTENTE"], oggetto, testo, "Shop Finder")
+        except Exception:
+            traceback.print_exc()
+            stato = "errore"
+        al_termine(stato)
+    threading.Thread(target=lavoro, daemon=True).start()

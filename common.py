@@ -16,6 +16,8 @@ PREVIEWS_DIR = OUTPUT_DIR / "anteprime"
 LETTERS_DIR = OUTPUT_DIR / "lettere"
 TEMPLATES_DIR = ROOT / "templates"
 LEADS_FILE = DATA_DIR / "attivita.json"
+RICHIESTE_FILE = DATA_DIR / "richieste.json"   # richieste arrivate dalla pagina pubblica /cerca
+PAGINA_FILE = DATA_DIR / "pagina.json"         # contatori della pagina pubblica (visite, ricerche)
 
 _lock = threading.Lock()
 
@@ -72,6 +74,54 @@ def save_leads(leads: list[dict]) -> None:
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(leads, f, ensure_ascii=False, indent=2)
         tmp.replace(LEADS_FILE)
+
+
+def _leggi_json(path: Path, vuoto):
+    if not path.exists():
+        return vuoto
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return vuoto
+
+
+def _scrivi_json(path: Path, dati) -> None:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(dati, f, ensure_ascii=False, indent=2)
+    tmp.replace(path)
+
+
+def load_richieste() -> list[dict]:
+    return _leggi_json(RICHIESTE_FILE, [])
+
+
+def aggiorna_richieste(modifica) -> None:
+    """modifica(lista) cambia la lista sul posto; lettura e scrittura avvengono sotto lo stesso lucchetto."""
+    with _lock:
+        richieste = _leggi_json(RICHIESTE_FILE, [])
+        modifica(richieste)
+        _scrivi_json(RICHIESTE_FILE, richieste[-2000:])
+
+
+def conta_pagina(campo: str) -> None:
+    with _lock:
+        c = _leggi_json(PAGINA_FILE, {})
+        c[campo] = int(c.get(campo, 0)) + 1
+        _scrivi_json(PAGINA_FILE, c)
+
+
+def contatori_pagina() -> dict:
+    c = _leggi_json(PAGINA_FILE, {})
+    return {k: int(c.get(k, 0)) for k in ("visite", "ricerche", "trovate", "anteprime_aperte")}
+
+
+def normalizza(text: str) -> str:
+    """Per la ricerca: minuscole, senza accenti né punteggiatura."""
+    text = unicodedata.normalize("NFKD", str(text)).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", " ", text).strip()
 
 
 def slugify(text: str) -> str:

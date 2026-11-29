@@ -79,6 +79,8 @@ def to_lead(el: dict, cfg: dict) -> dict:
         "cap": t.get("addr:postcode", ""),
         "citta": t.get("addr:city", cfg["citta"]),
         "telefono": t.get("phone") or t.get("contact:phone", ""),
+        # Email pubblicata dall'attività su OpenStreetMap (solo consultazione: niente offerte senza consenso)
+        "email": t.get("email") or t.get("contact:email", ""),
         "orari": t.get("opening_hours", ""),
         "facebook": t.get("contact:facebook") or t.get("facebook", ""),
         "lat": lat,

@@ -133,6 +133,16 @@
 
   .view { display: none; } .view.on { display: block; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  .pg-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .pg-stats div { border: 1px solid var(--line-2); border-radius: 8px; padding: 10px 8px; text-align: center; }
+  .pg-stats b { display: block; font-size: 1.35rem; font-family: "Oswald", sans-serif; }
+  .pg-stats span { font-size: .62rem; color: var(--soft); text-transform: uppercase; letter-spacing: .08em; }
+  .pg-lista { margin-top: 14px; display: grid; gap: 8px; max-height: 260px; overflow: auto; }
+  .pg-lista .rq { border-left: 2px solid var(--teal); padding: 6px 10px; font-size: .8rem; }
+  .pg-lista .rq .s { margin-top: 2px; }
+  .contatti { margin-top: 4px; }
+  .contatti span { margin-right: 10px; }
+  @media (max-width: 560px) { .pg-stats { grid-template-columns: repeat(3, 1fr); } }
 </style>
 </head>
 <body>
@@ -210,6 +220,20 @@
           <div class="msg" id="msg"></div>
         </div>
 
+        <div class="card corners"><span class="c2"></span>
+          <div class="label">Pagina pubblica · Cerca la tua attività</div>
+          <div class="sub" style="margin:8px 0 14px"><a id="pg-link" href="/cerca" target="_blank" rel="noopener" style="color:var(--teal)">/cerca ↗</a> · il link da usare negli annunci</div>
+          <div class="pg-stats">
+            <div><b id="pg-visite">0</b><span>visite</span></div>
+            <div><b id="pg-ricerche">0</b><span>ricerche</span></div>
+            <div><b id="pg-trovate">0</b><span>trovate</span></div>
+            <div><b id="pg-aperte">0</b><span>anteprime aperte</span></div>
+            <div><b id="pg-richieste" class="teal">0</b><span>richieste</span></div>
+          </div>
+          <div id="pg-lista" class="pg-lista"></div>
+          <div class="foot">Chi compila il modulo della pagina riceve un'email di conferma e tu un avviso (se Gmail è collegata). Le richieste arrivano da persone che ti hanno scritto loro: puoi ricontattarle.</div>
+        </div>
+
         <div class="card howto">
           <div class="label">Prossimi passi</div>
           <ol>
@@ -255,7 +279,8 @@
       <div class="card howto"><div class="label">Regole</div>
         <ol>
           <li>Le anteprime dichiarano sempre di <b>non essere il sito ufficiale</b> e non compaiono su Google.</li>
-          <li>Nessuna email o messaggio automatico: <b>solo lettere</b>, dopo il controllo del Registro delle Opposizioni.</li>
+          <li>Nessuna email o messaggio automatico ai negozi: <b>solo lettere</b>, dopo il controllo del Registro delle Opposizioni. Le email pubbliche mostrate nella tabella sono solo da consultare.</li>
+          <li>La <b>pagina pubblica /cerca</b> si promuove con annunci: chi scrive dal modulo ti ha chiesto lui di essere ricontattato.</li>
           <li>Chi preme "Non mi interessa" viene <b>cancellato</b> e non viene più contattato.</li>
           <li>Prima del primo invio reale: <b>parere di un legale</b>.</li>
         </ol>
@@ -321,6 +346,19 @@ function render(s) {
     ? `lettere pronte (verificate e recapitabili) · ${dubbi} CAP da controllare · ${c.opposizioni} opposizioni`
     : "nessuna lettera da spedire";
 
+  const pg = s.pagina || {};
+  if (pg.url) { $("pg-link").href = pg.url; $("pg-link").textContent = pg.url + " ↗"; }
+  $("pg-visite").textContent = pg.visite || 0;
+  $("pg-ricerche").textContent = pg.ricerche || 0;
+  $("pg-trovate").textContent = pg.trovate || 0;
+  $("pg-aperte").textContent = pg.anteprime_aperte || 0;
+  const rich = pg.richieste || [];
+  $("pg-richieste").textContent = rich.length;
+  $("pg-lista").innerHTML = rich.length ? rich.map(r => `<div class="rq"><b>${esc(r.attivita)}</b> · ${esc(r.nome)}
+      <div class="s">${esc(r.email || "")} ${esc(r.telefono || "")} · ${esc((r.il || "").replace("T", " ").slice(0, 16))}</div>
+      ${r.messaggio ? `<div class="s">“${esc(r.messaggio)}”</div>` : ""}${emailBadge(r.email_auto)}</div>`).join("")
+    : '<div class="s">Nessuna richiesta per ora.</div>';
+
   $("n-attivita").textContent = att.length;
   disegnaTabella();
 }
@@ -351,6 +389,7 @@ function disegnaTabella() {
     <tr class="${ko ? "ko" : ""}">
       <td>${a.stato === "scritta" && !ko ? `<input type="checkbox" class="sel" value="${esc(a.id)}" ${sel.has(a.id) ? "checked" : ""}>` : ""}</td>
       <td><div class="n">${esc(a.nome)}</div><div class="s">${esc(a.categoria)}${a.facebook ? " · ha Facebook" : ""}</div>
+        ${a.telefono || a.email_pubblica ? `<div class="s contatti">${a.telefono ? `<span>☎ ${esc(a.telefono)}</span>` : ""}${a.email_pubblica ? `<span title="Email pubblicata dall'attività su OpenStreetMap. Solo consultazione: niente offerte via email senza il suo consenso.">✉ ${esc(a.email_pubblica)} <i style="color:var(--amber);font-style:normal">(no offerte)</i></span>` : ""}</div>` : ""}
         ${a.risposta ? `<div class="s" style="color:var(--green)">${esc(a.risposta.nome)} · ${esc(a.risposta.email)} ${esc(a.risposta.telefono)}</div>${emailBadge(a.risposta.email_auto)}` : ""}</td>
       <td><div>${esc(a.via)} ${esc(a.civico)}</div><div class="s">${esc(a.cap)} ${esc(a.citta)}${a.cap ? capBadge(a.cap_stimato) : ' <span style="color:var(--amber)">· CAP mancante</span>'}</div></td>
       <td>${ko ? `<span class="pill ko">non recapitabile</span><div class="s" style="color:var(--red);margin-top:6px">${esc(a.motivo_non_recapitabile)}</div>` : `<span class="pill ${esc(a.stato)}">${esc(a.stato)}</span>`}</td>

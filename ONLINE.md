@@ -11,6 +11,7 @@ Così il pannello si apre da qualsiasi telefono o computer, anche con il tuo PC 
 | `/` (pannello), `/lettere/...`, comandi | **Solo tu**, con utente `admin` e la tua password |
 | `/p/...` (anteprime) | Chiunque abbia il link (i negozianti, tramite QR). Non compaiono su Google |
 | Modulo dell'anteprima | Chiunque, con limite anti-spam |
+| `/cerca` (pagina "Cerca la tua attività") | Chiunque: è la pagina da pubblicizzare. Vedi ANNUNCI.md |
 
 ## Passi (li fai tu: account e pagamento sono tuoi)
 

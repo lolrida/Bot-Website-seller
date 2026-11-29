@@ -23,9 +23,12 @@ from pathlib import Path
 import finder
 import mailer
 import writer
-from common import (LETTERS_DIR, PREVIEWS_DIR, ROOT, counts,
-                    dati_studio_mancanti, load_config, load_leads,
-                    motivo_non_recapitabile, now_iso, save_leads)
+from urllib.parse import parse_qs, urlsplit
+
+from common import (LETTERS_DIR, PREVIEWS_DIR, ROOT, TEMPLATES_DIR,
+                    aggiorna_richieste, conta_pagina, contatori_pagina, counts,
+                    dati_studio_mancanti, load_config, load_leads, load_richieste,
+                    motivo_non_recapitabile, normalizza, now_iso, save_leads)
 
 SLUG_RE = re.compile(r"^[a-z0-9-]{1,120}$")
 DASHBOARD = ROOT / "dashboard" / "index.html"
@@ -37,6 +40,55 @@ ONLINE = bool(os.environ.get("PORT"))
 # Limite di invii del modulo pubblico: massimo 10 all'ora per indirizzo IP
 _invii = defaultdict(deque)
 LIMITE_INVII, FINESTRA = 10, 3600
+# Ricerche sulla pagina pubblica /cerca: massimo 120 all'ora per indirizzo IP
+_ricerche = defaultdict(deque)
+LIMITE_RICERCHE = 120
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def _troppe(registro: dict, ip: str, limite: int) -> bool:
+    adesso, coda = time.time(), registro[ip]
+    while coda and adesso - coda[0] > FINESTRA:
+        coda.popleft()
+    if len(coda) >= limite:
+        return True
+    coda.append(adesso)
+    return False
+
+
+def pagina_cerca(cfg: dict) -> bytes:
+    studio, offerta = cfg["studio"], cfg["offerta"]
+    valori = {
+        "citta": cfg["citta"], "studio_nome": studio["nome"], "studio_email": studio["email"],
+        "url_informativa": studio["url_informativa_privacy"],
+        "prezzo_realizzazione": offerta["prezzo_realizzazione"],
+        "prezzo_mensile": offerta["prezzo_mensile"], "giorni_consegna": offerta["giorni_consegna"],
+    }
+    tpl = (TEMPLATES_DIR / "cerca.html").read_text(encoding="utf-8")
+    return writer.render(tpl, valori).encode("utf-8")
+
+
+def cerca_attivita(q: str, cfg: dict) -> list[dict]:
+    """Attività della zona con anteprima pronta il cui nome contiene il testo cercato."""
+    q = normalizza(q)
+    if len(q) < 3:
+        return []
+    trovate = []
+    for l in load_leads():
+        if (l.get("zona", "Casalecchio di Reno") != cfg["citta"] or l.get("opposizione")
+                or l.get("stato") not in ("scritta", "inviata", "risposta")
+                or not SLUG_RE.match(l.get("slug", ""))
+                or not (PREVIEWS_DIR / l["slug"] / "index.html").is_file()):
+            continue
+        nome = normalizza(l.get("nome", ""))
+        if q in nome:
+            trovate.append((0 if nome.startswith(q) else 1, {
+                "nome": l["nome"], "categoria": l.get("categoria", ""),
+                "indirizzo": f"{l.get('via', '')} {l.get('civico', '')}".strip(),
+                "url": f"/p/{l['slug']}/?da=cerca",
+            }))
+    trovate.sort(key=lambda t: (t[0], t[1]["nome"].lower()))
+    return [t[1] for t in trovate[:8]]
 
 
 def summary(lead: dict) -> dict:
@@ -44,6 +96,8 @@ def summary(lead: dict) -> dict:
             "stato", "url_anteprima", "sito_verificato_assente", "rpo_verificato",
             "opposizione", "risposta", "facebook", "cap_stimato"]
     out = {k: lead.get(k) for k in keys}
+    tags = lead.get("tags") or {}
+    out["email_pubblica"] = lead.get("email") or tags.get("email") or tags.get("contact:email") or ""
     out["non_recapitabile"] = bool(lead.get("non_recapitabile"))
     out["motivo_non_recapitabile"] = motivo_non_recapitabile(lead)
     return out
@@ -124,9 +178,25 @@ class Handler(BaseHTTPRequestHandler):
 
         # Pagine pubbliche
         if path == "/robots.txt":
-            return self._send(200, b"User-agent: *\nDisallow: /\n", "text/plain")
+            return self._send(200, b"User-agent: *\nAllow: /cerca\nDisallow: /\n", "text/plain")
+        if path in ("/cerca", "/cerca/"):
+            conta_pagina("visite")
+            return self._send(200, pagina_cerca(load_config()), "text/html; charset=utf-8",
+                              {"Cache-Control": "no-cache"})
+        if path == "/api/cerca":
+            if _troppe(_ricerche, self._ip(), LIMITE_RICERCHE):
+                return self._json(429, {"errore": "troppe ricerche, riprova più tardi"})
+            q = (parse_qs(urlsplit(self.path).query).get("q") or [""])[0][:80]
+            risultati = cerca_attivita(q, load_config())
+            if len(normalizza(q)) >= 3:
+                conta_pagina("ricerche")
+                if risultati:
+                    conta_pagina("trovate")
+            return self._json(200, {"risultati": risultati}, {"Cache-Control": "no-store"})
         m = re.match(r"^/p/([^/]+)/?$", path)
         if m and SLUG_RE.match(m.group(1)):
+            if "da=cerca" in self.path:
+                conta_pagina("anteprime_aperte")
             return self._file(PREVIEWS_DIR / m.group(1) / "index.html", {"X-Robots-Tag": "noindex, nofollow"})
 
         # Da qui in poi serve la password
@@ -146,6 +216,9 @@ class Handler(BaseHTTPRequestHandler):
                 "offerta": cfg["offerta"],
                 "pronte_da_stampare": len(pronte_da_stampare(leads, cfg["citta"])),
                 "email_configurata": mailer.configurato(),
+                "pagina": {**contatori_pagina(),
+                           "url": cfg["url_base_anteprime"].rsplit("/p/", 1)[0] + "/cerca",
+                           "richieste": list(reversed(load_richieste()))[:50]},
             }, self.PRIVATO)
         if path == "/lettere/stampa":
             cfg = load_config()
@@ -172,6 +245,8 @@ class Handler(BaseHTTPRequestHandler):
 
         if path == "/api/risposta":  # pubblico: modulo delle anteprime
             return self._risposta(data)
+        if path == "/api/richiesta":  # pubblico: modulo della pagina /cerca
+            return self._richiesta(data)
 
         if not self._autorizzato():
             return self._chiedi_password()
@@ -218,13 +293,8 @@ class Handler(BaseHTTPRequestHandler):
         # Campo trappola invisibile: lo compilano solo i programmi automatici di spam
         if data.get("sito_web"):
             return self._json(200, {"ok": True}, self.CORS)
-        ip, adesso = self._ip(), time.time()
-        coda = _invii[ip]
-        while coda and adesso - coda[0] > FINESTRA:
-            coda.popleft()
-        if len(coda) >= LIMITE_INVII:
+        if _troppe(_invii, self._ip(), LIMITE_INVII):
             return self._json(429, {"errore": "troppi invii, riprova più tardi"}, self.CORS)
-        coda.append(adesso)
 
         leads = load_leads()
         lead = next((l for l in leads if l["id"] == data.get("id")), None)
@@ -267,6 +337,34 @@ class Handler(BaseHTTPRequestHandler):
 
             mailer.gestisci_risposta(dict(lead), dict(lead["risposta"]), load_config(), al_termine)
         return self._json(200, {"ok": True}, self.CORS)
+
+
+    def _richiesta(self, data: dict):
+        if data.get("sito_web"):  # campo trappola anti-spam
+            return self._json(200, {"ok": True})
+        if _troppe(_invii, self._ip(), LIMITE_INVII):
+            return self._json(429, {"errore": "troppi invii, riprova più tardi"})
+        campi = {"attivita": 120, "nome": 120, "email": 160, "telefono": 40, "messaggio": 1000}
+        r = {k: str(data.get(k, "")).strip()[:n] for k, n in campi.items()}
+        if not r["attivita"]:
+            return self._json(400, {"errore": "scrivi il nome della tua attività"})
+        if not (EMAIL_RE.match(r["email"]) or len(re.sub(r"\D", "", r["telefono"])) >= 6):
+            return self._json(400, {"errore": "lascia un'email o un numero di telefono validi"})
+        if not data.get("privacy"):
+            return self._json(400, {"errore": "consenso privacy mancante"})
+        r.update({"id": secrets.token_hex(6), "il": now_iso(), "consenso_privacy": True,
+                  "email_auto": "in invio"})
+        aggiorna_richieste(lambda lista: lista.append(r))
+
+        def al_termine(stato: str):
+            def segna(lista):
+                for x in lista:
+                    if x.get("id") == r["id"]:
+                        x["email_auto"] = stato
+            aggiorna_richieste(segna)
+
+        mailer.gestisci_richiesta(dict(r), load_config(), al_termine)
+        return self._json(200, {"ok": True})
 
 
 def main():

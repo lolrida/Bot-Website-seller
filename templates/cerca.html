@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il sito della tua attività a {{citta}} · {{studio_nome}}</title>
+<meta name="description" content="Hai un negozio, un bar o una bottega a {{citta}} senza sito? Cerca la tua attività: forse la tua anteprima gratuita è già pronta.">
+<meta name="theme-color" content="#1f2a24">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f8f4ec;
+    --paper: #fffdf8;
+    --ink: #1d1f1c;
+    --soft: #5d6259;
+    --line: rgba(29, 31, 28, .11);
+    --brand: #b9532c;
+    --brand-dark: #93401f;
+    --brand-soft: #f6e3d8;
+    --green: #1f6b4a;
+    --dark: #1f2a24;
+    --radius: 20px;
+    --f-title: "Fraunces", Georgia, serif;
+    --f-text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.6 var(--f-text); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--f-title); font-weight: 600; line-height: 1.1; letter-spacing: -.015em; margin: 0; }
+  a { color: inherit; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: .78rem; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; color: var(--brand); }
+  .eyebrow::before { content: ""; width: 22px; height: 2px; background: currentColor; border-radius: 2px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 999px; padding: 14px 24px; font: 600 1rem var(--f-text); text-decoration: none; cursor: pointer; transition: transform .15s, background .2s, box-shadow .2s; }
+  .btn:active { transform: translateY(1px); }
+  .btn-brand { background: var(--brand); color: #fff; box-shadow: 0 8px 22px -10px rgba(185, 83, 44, .7); }
+  .btn-brand:hover { background: var(--brand-dark); }
+  .btn-ghost { background: transparent; border: 1.5px solid var(--line); color: var(--ink); }
+  .btn-ghost:hover { border-color: var(--ink); }
+  svg.i { width: 1.1em; height: 1.1em; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+  /* NAV */
+  nav { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 66px; gap: 16px; }
+  .logo { font-family: var(--f-title); font-weight: 600; font-size: 1.2rem; text-decoration: none; display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .logo span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .logo i { width: 30px; height: 30px; border-radius: 9px; background: var(--brand); display: grid; place-items: center; color: #fff; flex: none; }
+  nav .btn { padding: 10px 18px; font-size: .92rem; }
+
+  /* HERO */
+  .hero { padding: 64px 0 40px; }
+  .hero .wrap { display: grid; grid-template-columns: 1.1fr .9fr; gap: 56px; align-items: center; }
+  .hero h1 { font-size: clamp(2.3rem, 5.4vw, 3.9rem); margin: 16px 0 18px; }
+  .hero h1 em { font-style: italic; color: var(--brand); }
+  .hero p.lead { font-size: 1.15rem; color: var(--soft); max-width: 34em; margin: 0 0 28px; }
+
+  .search { background: var(--paper); border: 1px solid var(--line); border-radius: 22px; padding: 10px; box-shadow: 0 24px 50px -30px rgba(29, 31, 28, .35); }
+  .search label { position: absolute; left: -9999px; }
+  .search-row { display: flex; align-items: center; gap: 10px; padding: 4px 6px 4px 14px; }
+  .search-row svg { color: var(--soft); width: 22px; height: 22px; }
+  .search input { flex: 1; min-width: 0; border: 0; background: transparent; font: 500 1.1rem var(--f-text); color: var(--ink); padding: 12px 0; outline: none; }
+  .search input::placeholder { color: #9a9e95; }
+  .hint { font-size: .86rem; color: var(--soft); margin: 12px 4px 0; }
+  #risultati { list-style: none; margin: 0; padding: 0; }
+  #risultati:not(:empty) { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 6px; }
+  #risultati li a { display: flex; align-items: center; gap: 14px; padding: 12px 12px; border-radius: 14px; text-decoration: none; transition: background .15s; }
+  #risultati li a:hover, #risultati li a:focus-visible { background: var(--brand-soft); outline: none; }
+  .r-ico { width: 40px; height: 40px; border-radius: 12px; background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; flex: none; }
+  .r-txt { flex: 1; min-width: 0; }
+  .r-txt b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .r-txt small { color: var(--soft); font-size: .86rem; }
+  .r-go { font-size: .86rem; font-weight: 600; color: var(--brand); white-space: nowrap; }
+  .vuoto { padding: 16px 12px 10px; color: var(--soft); font-size: .95rem; }
+  .vuoto a { color: var(--brand); font-weight: 600; }
+
+  /* Finto sito nell'hero */
+  .mock { position: relative; }
+  .browser { background: var(--paper); border-radius: 18px; border: 1px solid var(--line); box-shadow: 0 40px 80px -40px rgba(29, 31, 28, .5); overflow: hidden; transform: rotate(1.5deg); animation: float 7s ease-in-out infinite; }
+  @keyframes float { 0%, 100% { transform: rotate(1.5deg) translateY(0); } 50% { transform: rotate(1.5deg) translateY(-8px); } }
+  .bar { display: flex; align-items: center; gap: 6px; padding: 12px 14px; border-bottom: 1px solid var(--line); background: #f2ede3; }
+  .bar i { width: 10px; height: 10px; border-radius: 50%; background: #d9d2c4; }
+  .bar span { margin-left: 10px; flex: 1; background: var(--paper); border-radius: 999px; font-size: .72rem; color: var(--soft); padding: 4px 12px; white-space: nowrap; overflow: hidden; }
+  .m-hero { background: linear-gradient(135deg, #2f4a3a, #1f2a24); color: #fff; padding: 34px 24px 30px; }
+  .m-hero small { font-size: .62rem; letter-spacing: .16em; text-transform: uppercase; opacity: .7; }
+  .m-hero b { display: block; font-family: var(--f-title); font-size: 1.7rem; font-weight: 600; margin: 6px 0 10px; }
+  .m-pill { display: inline-block; background: #e6a35a; color: #2a1a08; font-size: .7rem; font-weight: 700; border-radius: 999px; padding: 6px 12px; }
+  .m-open { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; font-size: .7rem; opacity: .85; }
+  .m-open::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #5fd38d; }
+  .m-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 14px; }
+  .m-grid div { aspect-ratio: 1; border-radius: 10px; background: linear-gradient(135deg, #efe2cf, #e2cdb1); }
+  .m-grid div:nth-child(2) { background: linear-gradient(135deg, #d9e4d6, #b9cdb5); }
+  .m-grid div:nth-child(3) { background: linear-gradient(135deg, #f1d3c3, #e3b39a); }
+  .m-lines { padding: 0 14px 18px; display: grid; gap: 7px; }
+  .m-lines i { display: block; height: 8px; border-radius: 4px; background: #ebe5d9; }
+  .m-lines i:nth-child(2) { width: 80%; }
+  .m-lines i:nth-child(3) { width: 55%; }
+  .badge { position: absolute; left: -18px; bottom: 34px; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px; box-shadow: 0 20px 40px -24px rgba(29, 31, 28, .5); display: flex; gap: 10px; align-items: center; font-size: .86rem; }
+  .badge b { display: block; font-size: .95rem; }
+  .badge .r-ico { width: 34px; height: 34px; border-radius: 10px; background: #dff0e6; color: var(--green); }
+
+  /* SEZIONI */
+  section { padding: 72px 0; scroll-margin-top: 50px; }
+  .sec-head { max-width: 640px; margin-bottom: 40px; }
+  .sec-head h2 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); margin-top: 12px; }
+  .sec-head p { color: var(--soft); margin: 14px 0 0; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; counter-reset: s; }
+  .step { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 24px; }
+  .step::before { counter-increment: s; content: counter(s); display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--brand-soft); color: var(--brand); font: 600 1.05rem var(--f-title); margin-bottom: 18px; }
+  .step h3 { font-size: 1.3rem; margin-bottom: 8px; }
+  .step p { margin: 0; color: var(--soft); font-size: .98rem; }
+
+  .offerta { background: var(--dark); color: #f3efe6; border-radius: 28px; padding: 48px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+  .offerta .eyebrow { color: #e6a35a; }
+  .offerta h2 { font-size: clamp(1.8rem, 3.4vw, 2.5rem); margin: 12px 0 14px; }
+  .offerta p { color: rgba(243, 239, 230, .75); margin: 0; }
+  .prezzo { background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); border-radius: 22px; padding: 30px; }
+  .prezzo .big { font-family: var(--f-title); font-size: 3rem; font-weight: 600; line-height: 1; }
+  .prezzo .big small { font: 500 1rem var(--f-text); opacity: .7; }
+  .prezzo .plus { margin: 8px 0 20px; font-size: 1.05rem; }
+  .prezzo ul { list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 10px; }
+  .prezzo li { display: flex; gap: 10px; align-items: flex-start; font-size: .97rem; }
+  .prezzo li svg { color: #7fd4a4; margin-top: 3px; }
+  .prezzo .note { font-size: .8rem; opacity: .6; margin-top: 14px; }
+
+  .faq { display: grid; gap: 12px; max-width: 820px; }
+  details { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 0 22px; }
+  summary { cursor: pointer; list-style: none; padding: 20px 0; font-weight: 600; display: flex; justify-content: space-between; gap: 16px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font: 400 1.5rem/1 var(--f-text); color: var(--brand); transition: transform .2s; }
+  details[open] summary::after { transform: rotate(45deg); }
+  details p { margin: 0 0 20px; color: var(--soft); }
+
+  .modulo { display: grid; grid-template-columns: .9fr 1.1fr; gap: 48px; align-items: start; }
+  form { background: var(--paper); border: 1px solid var(--line); border-radius: 24px; padding: 30px; display: grid; gap: 14px; box-shadow: 0 24px 50px -36px rgba(29, 31, 28, .4); }
+  .campi { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  form label { display: grid; gap: 6px; font-size: .88rem; font-weight: 600; }
+  form input, form textarea { font: 400 1rem var(--f-text); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; width: 100%; }
+  form input:focus, form textarea:focus { outline: 2px solid var(--brand); outline-offset: 1px; border-color: transparent; }
+  form textarea { min-height: 92px; resize: vertical; }
+  .trappola { position: absolute; left: -9999px; }
+  .consenso { display: flex !important; grid-template-columns: none; gap: 10px; align-items: flex-start; font-weight: 400 !important; color: var(--soft); font-size: .86rem !important; }
+  .consenso input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--brand); flex: none; }
+  #esito { font-size: .95rem; min-height: 1.4em; margin: 0; }
+  #esito.ok { color: var(--green); font-weight: 600; }
+  #esito.ko { color: #b3261e; }
+
+  footer { border-top: 1px solid var(--line); padding: 36px 0 48px; color: var(--soft); font-size: .86rem; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
+  footer a { color: var(--ink); }
+
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .browser { animation: none; }
+  }
+
+  @media (max-width: 900px) {
+    .hero .wrap, .offerta, .modulo { grid-template-columns: 1fr; }
+    .hero { padding-top: 40px; }
+    .mock { max-width: 440px; margin: 10px auto 0; width: 100%; }
+    .badge { left: 0; }
+    .steps { grid-template-columns: 1fr; }
+    .offerta { padding: 30px 22px; }
+  }
+  @media (max-width: 560px) {
+    .campi { grid-template-columns: 1fr; }
+    nav .btn { display: none; }
+    section { padding: 52px 0; }
+    form { padding: 22px; }
+    .r-go { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#"><i><svg class="i" viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9h18"/><path d="M9 20v-6h6v6"/></svg></i><span>{{studio_nome}}</span></a>
+    <a class="btn btn-brand" href="#richiedi">Richiedi il tuo sito</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">Per negozi, bar e botteghe di {{citta}}</span>
+      <h1>Il sito della tua attività potrebbe essere <em>già pronto</em>.</h1>
+      <p class="lead">Abbiamo preparato un'anteprima gratuita per molte attività di {{citta}} che non hanno ancora un sito. Cerca il nome della tua e guardala: nessun impegno, nessun pagamento.</p>
+
+      <div class="search" role="search">
+        <label for="q">Nome della tua attività</label>
+        <div class="search-row">
+          <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" type="search" placeholder="Nome della tua attività…" autocomplete="off" maxlength="80">
+        </div>
+        <ul id="risultati" aria-live="polite"></ul>
+      </div>
+      <p class="hint" id="hint">Basta scrivere almeno 3 lettere del nome.</p>
+    </div>
+
+    <div class="mock" aria-hidden="true">
+      <div class="browser">
+        <div class="bar"><i></i><i></i><i></i><span>latuaattivita.it</span></div>
+        <div class="m-hero">
+          <small>Bottega · {{citta}}</small>
+          <b>La tua attività</b>
+          <span class="m-pill">Chiama ora</span><span class="m-open">Aperto ora</span>
+        </div>
+        <div class="m-grid"><div></div><div></div><div></div></div>
+        <div class="m-lines"><i></i><i></i><i></i></div>
+      </div>
+      <div class="badge">
+        <span class="r-ico"><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
+        <span><b>Online in {{giorni_consegna}} giorni</b>orari, mappa, telefono</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Come funziona</span>
+      <h2>Prima la guardi, poi decidi.</h2>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><h3>Cerca la tua attività</h3><p>Se è nell'elenco, l'anteprima del sito è già pronta: aprila dal telefono o dal computer.</p></div>
+      <div class="step reveal"><h3>Ti piace? Scrivici</h3><p>Lasci i tuoi contatti direttamente dall'anteprima o da questa pagina. Ti ricontattiamo entro un giorno lavorativo.</p></div>
+      <div class="step reveal"><h3>Online in {{giorni_consegna}} giorni</h3><p>Ci mandi foto, testi e prezzi. Sistemiamo tutto noi e il sito va online con il tuo nome.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="offerta reveal">
+      <div>
+        <span class="eyebrow">Prezzo chiaro</span>
+        <h2>Un sito vero, senza pensieri.</h2>
+        <p>Pensato per chi ha un'attività da mandare avanti e non ha tempo per occuparsi di tecnologia. Ci pensiamo noi, anche dopo.</p>
+      </div>
+      <div class="prezzo">
+        <div class="big">{{prezzo_realizzazione}} € <small>una tantum</small></div>
+        <div class="plus">+ {{prezzo_mensile}} € al mese</div>
+        <ul>
+          <li><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Dominio con il nome della tua attività</li>
+          <li><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Hosting e manutenzione inclusi</li>
+          <li><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Piccole modifiche incluse (orari, prezzi, foto)</li>
+          <li><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Perfetto da telefono, con mappa e pulsante per chiamarti</li>
+        </ul>
+        <a class="btn btn-brand" href="#richiedi">Voglio il mio sito</a>
+        <div class="note">Prezzi IVA esclusa. Nessun obbligo finché non decidi di partire.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Domande frequenti</span>
+      <h2>Quello che ci chiedono più spesso.</h2>
+    </div>
+    <div class="faq reveal">
+      <details><summary>Devo pagare per vedere l'anteprima?</summary><p>No. L'anteprima è gratuita e non ti impegna a nulla. Paghi solo se decidi di mettere il sito online.</p></details>
+      <details><summary>Da dove vengono i dati della mia attività?</summary><p>Da OpenStreetMap, la mappa libera e aperta (© OpenStreetMap contributors). Usiamo solo nome, indirizzo, orari e telefono pubblicati lì. Nel sito vero mettiamo i testi e le foto che ci mandi tu.</p></details>
+      <details><summary>La mia attività non c'è: potete prepararla?</summary><p>Sì. Compila il modulo qui sotto e prepariamo l'anteprima anche per te, sempre gratis e senza impegno.</p></details>
+      <details><summary>Posso far togliere l'anteprima della mia attività?</summary><p>Certo. Nell'anteprima c'è il pulsante "Non mi interessa": cancella l'anteprima e i dati. In alternativa scrivici a {{studio_email}}.</p></details>
+      <details><summary>Posso disdire il canone mensile?</summary><p>Le condizioni (durata e disdetta) sono scritte nel contratto, che leggi prima di firmare. Chiedici pure tutto quando ti ricontattiamo.</p></details>
+    </div>
+  </div>
+</section>
+
+<section id="richiedi">
+  <div class="wrap modulo">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Richiedi il tuo sito</span>
+      <h2>Non trovi la tua attività? Te la prepariamo noi.</h2>
+      <p>Lascia i tuoi contatti: ti ricontattiamo entro un giorno lavorativo e prepariamo l'anteprima gratuita della tua attività.</p>
+    </div>
+    <form id="form" class="reveal" novalidate>
+      <label>Nome dell'attività *<input name="attivita" required maxlength="120" autocomplete="organization"></label>
+      <div class="campi">
+        <label>Il tuo nome<input name="nome" maxlength="120" autocomplete="name"></label>
+        <label>Telefono<input name="telefono" type="tel" maxlength="40" autocomplete="tel"></label>
+      </div>
+      <label>Email<input name="email" type="email" maxlength="160" autocomplete="email"></label>
+      <label>Messaggio (facoltativo)<textarea name="messaggio" maxlength="1000" placeholder="Es. tipo di attività, cosa vorresti nel sito…"></textarea></label>
+      <label class="trappola" aria-hidden="true">Sito web<input name="sito_web" tabindex="-1" autocomplete="off"></label>
+      <label class="consenso"><input type="checkbox" name="privacy" required><span>Acconsento al trattamento dei miei dati per essere ricontattato su questa richiesta. Titolare: {{studio_nome}} ({{studio_email}}). <a href="{{url_informativa}}" target="_blank" rel="noopener">Informativa privacy</a>.</span></label>
+      <button class="btn btn-brand" type="submit">Invia la richiesta</button>
+      <p id="esito" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© {{studio_nome}} · <a href="mailto:{{studio_email}}">{{studio_email}}</a> · <a href="{{url_informativa}}" target="_blank" rel="noopener">Privacy</a></span>
+    <span>Dati delle attività: © OpenStreetMap contributors (ODbL)</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var q = document.getElementById("q"), lista = document.getElementById("risultati"), hint = document.getElementById("hint");
+  var timer = null, ultima = "";
+  var ICONA = '<svg class="i" viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9h18"/><path d="M9 20v-6h6v6"/></svg>';
+
+  function el(tag, cls, testo) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (testo != null) e.textContent = testo;
+    return e;
+  }
+
+  function mostra(risultati, testo) {
+    lista.innerHTML = "";
+    if (!risultati.length) {
+      var li = el("li", "vuoto");
+      li.append("Nessuna anteprima per “" + testo + "”. ");
+      var a = el("a", null, "Chiedici di prepararla gratis →");
+      a.href = "#richiedi";
+      a.addEventListener("click", function () {
+        var campo = document.querySelector("#form [name=attivita]");
+        if (campo && !campo.value) campo.value = testo;
+      });
+      li.append(a);
+      lista.append(li);
+      return;
+    }
+    risultati.forEach(function (r) {
+      var li = el("li"), a = el("a");
+      a.href = r.url;
+      var ico = el("span", "r-ico"); ico.innerHTML = ICONA;
+      var txt = el("span", "r-txt");
+      txt.append(el("b", null, r.nome), el("small", null, [r.categoria, r.indirizzo].filter(Boolean).join(" · ")));
+      a.append(ico, txt, el("span", "r-go", "Guarda l'anteprima →"));
+      li.append(a);
+      lista.append(li);
+    });
+  }
+
+  function cerca() {
+    var testo = q.value.trim();
+    if (testo.length < 3) { lista.innerHTML = ""; hint.style.display = ""; return; }
+    if (testo === ultima) return;
+    ultima = testo;
+    hint.style.display = "none";
+    fetch("/api/cerca?q=" + encodeURIComponent(testo))
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (testo === ultima) mostra(d.risultati || [], testo); })
+      .catch(function () { lista.innerHTML = ""; var li = el("li", "vuoto", "Ricerca non disponibile in questo momento. Riprova tra poco."); lista.append(li); });
+  }
+  q.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(cerca, 280); });
+
+  // Modulo di richiesta
+  var form = document.getElementById("form"), esito = document.getElementById("esito");
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var f = new FormData(form), dati = {};
+    f.forEach(function (v, k) { dati[k] = v; });
+    dati.privacy = form.privacy.checked;
+    esito.className = "";
+    if (!String(dati.attivita || "").trim()) { esito.className = "ko"; esito.textContent = "Scrivi il nome della tua attività."; return; }
+    if (!String(dati.email || "").trim() && !String(dati.telefono || "").trim()) { esito.className = "ko"; esito.textContent = "Lascia almeno un'email o un numero di telefono."; return; }
+    if (!dati.privacy) { esito.className = "ko"; esito.textContent = "Serve il consenso per poterti ricontattare."; return; }
+    var btn = form.querySelector("button"); btn.disabled = true; esito.textContent = "Invio in corso…";
+    fetch("/api/richiesta", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(dati) })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (x) {
+        if (x.ok) { form.reset(); esito.className = "ok"; esito.textContent = "Grazie! Abbiamo ricevuto la richiesta: ti ricontattiamo entro un giorno lavorativo."; }
+        else { esito.className = "ko"; esito.textContent = x.d.errore || "Invio non riuscito, riprova."; }
+      })
+      .catch(function () { esito.className = "ko"; esito.textContent = "Invio non riuscito, controlla la connessione e riprova."; })
+      .finally(function () { btn.disabled = false; });
+  });
+
+  // Animazioni all'ingresso nella pagina
+  var els = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (voci) {
+      voci.forEach(function (v) { if (v.isIntersecting) { v.target.classList.add("in"); io.unobserve(v.target); } });
+    }, { threshold: .12 });
+    els.forEach(function (e) { io.observe(e); });
+  }
+  setTimeout(function () { els.forEach(function (e) { e.classList.add("in"); }); }, 2500);
+})();
+</script>
+</body>
+</html>
