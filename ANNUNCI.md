@@ -2,7 +2,7 @@
 
 Nessuna lettera e nessun messaggio a chi non l'ha chiesto. Si pubblicizza una pagina dove il titolare cerca la propria attività, guarda l'anteprima già pronta e, se vuole, lascia i contatti.
 
-**La pagina:** `https://shop-finder-7ww1.onrender.com/cerca` (il link esatto è anche nel pannello, riquadro "Pagina pubblica").
+**La pagina:** `https://sumisuraweb.live` quando il dominio è collegato (vedi ONLINE.md), altrimenti `https://shop-finder-7ww1.onrender.com/cerca`. Il link giusto è sempre nel pannello, riquadro "Pagina pubblica".
 
 ## Cosa fa la pagina, da sola
 1. Il titolare scrive il nome della sua attività e, se c'è un'anteprima, la apre.

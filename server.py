@@ -17,6 +17,7 @@ import sys
 import time
 import traceback
 from collections import defaultdict, deque
+from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -56,16 +57,31 @@ def _troppe(registro: dict, ip: str, limite: int) -> bool:
     return False
 
 
-def pagina_cerca(cfg: dict) -> bytes:
+def pagina_pubblica(nome_modello: str, cfg: dict) -> bytes:
+    """Pagine del sito dello studio: home/cerca e privacy."""
     studio, offerta = cfg["studio"], cfg["offerta"]
     valori = {
         "citta": cfg["citta"], "studio_nome": studio["nome"], "studio_email": studio["email"],
+        "slogan": studio.get("slogan", ""),
         "url_informativa": studio["url_informativa_privacy"],
         "prezzo_realizzazione": offerta["prezzo_realizzazione"],
         "prezzo_mensile": offerta["prezzo_mensile"], "giorni_consegna": offerta["giorni_consegna"],
     }
-    tpl = (TEMPLATES_DIR / "cerca.html").read_text(encoding="utf-8")
+    tpl = (TEMPLATES_DIR / nome_modello).read_text(encoding="utf-8")
     return writer.render(tpl, valori).encode("utf-8")
+
+
+def e_dominio_studio(host: str) -> bool:
+    """True sul dominio dello studio (es. sumisuraweb.live): lì la home è il sito pubblico.
+    Sull'indirizzo di Render e sul computer di casa la home resta il pannello."""
+    host = host.split(":")[0].strip().lower()
+    return bool(host) and not (host.endswith(".onrender.com") or host in ("127.0.0.1", "localhost", "[::1]"))
+
+
+def link_pagina_pubblica(cfg: dict) -> str:
+    origine = cfg["url_base_anteprime"].rsplit("/p/", 1)[0]
+    host = origine.split("://", 1)[-1]
+    return origine + ("/" if e_dominio_studio(host) else "/cerca")
 
 
 def cerca_attivita(q: str, cfg: dict) -> list[dict]:
@@ -178,10 +194,15 @@ class Handler(BaseHTTPRequestHandler):
 
         # Pagine pubbliche
         if path == "/robots.txt":
-            return self._send(200, b"User-agent: *\nAllow: /cerca\nDisallow: /\n", "text/plain")
-        if path in ("/cerca", "/cerca/"):
+            return self._send(200, b"User-agent: *\nAllow: /$\nAllow: /cerca\nAllow: /privacy\nDisallow: /\n",
+                              "text/plain")
+        home_pubblica = path in ("/", "/index.html") and e_dominio_studio(self.headers.get("Host", ""))
+        if path in ("/cerca", "/cerca/") or home_pubblica:
             conta_pagina("visite")
-            return self._send(200, pagina_cerca(load_config()), "text/html; charset=utf-8",
+            return self._send(200, pagina_pubblica("cerca.html", load_config()), "text/html; charset=utf-8",
+                              {"Cache-Control": "no-cache"})
+        if path in ("/privacy", "/privacy/"):
+            return self._send(200, pagina_pubblica("privacy.html", load_config()), "text/html; charset=utf-8",
                               {"Cache-Control": "no-cache"})
         if path == "/api/cerca":
             if _troppe(_ricerche, self._ip(), LIMITE_RICERCHE):
@@ -202,7 +223,7 @@ class Handler(BaseHTTPRequestHandler):
         # Da qui in poi serve la password
         if not self._autorizzato():
             return self._chiedi_password()
-        if path in ("/", "/index.html"):
+        if path in ("/", "/index.html", "/pannello", "/pannello/"):
             return self._file(DASHBOARD, self.PRIVATO)
         if path == "/api/stato":
             cfg = load_config()
@@ -217,7 +238,7 @@ class Handler(BaseHTTPRequestHandler):
                 "pronte_da_stampare": len(pronte_da_stampare(leads, cfg["citta"])),
                 "email_configurata": mailer.configurato(),
                 "pagina": {**contatori_pagina(),
-                           "url": cfg["url_base_anteprime"].rsplit("/p/", 1)[0] + "/cerca",
+                           "url": link_pagina_pubblica(cfg),
                            "richieste": list(reversed(load_richieste()))[:50]},
             }, self.PRIVATO)
         if path == "/lettere/stampa":
@@ -253,6 +274,7 @@ class Handler(BaseHTTPRequestHandler):
 
         if path == "/api/start":
             try:
+                pulisci_scaduti()
                 trovate = finder.run()
                 scritte = writer.run()
                 return self._json(200, {"ok": True, **trovate, **scritte})
@@ -367,10 +389,52 @@ class Handler(BaseHTTPRequestHandler):
         return self._json(200, {"ok": True})
 
 
+def pulisci_scaduti() -> dict:
+    """Tempi di conservazione promessi nell'informativa privacy (/privacy):
+    - attività senza risposta: dopo 12 mesi si cancellano anteprima, lettera e dati
+      (resta solo l'identificativo, così START non la ritrova e non la ricontatta);
+    - richieste dei moduli: dopo 24 mesi."""
+    adesso = datetime.now()
+    leads, cancellate = load_leads(), 0
+    for l in leads:
+        if l.get("opposizione") or l.get("scaduta") or l.get("risposta") or l.get("stato") == "risposta":
+            continue
+        try:
+            trovata = datetime.fromisoformat(l.get("trovata_il", ""))
+        except ValueError:
+            continue
+        if adesso - trovata > timedelta(days=365):
+            slug, ident = l.get("slug", ""), l.get("id", "")
+            l.clear()
+            l.update({"id": ident, "stato": "scaduta", "scaduta": True, "opposizione": True,
+                      "scaduta_il": now_iso()})
+            if SLUG_RE.match(slug):
+                shutil.rmtree(PREVIEWS_DIR / slug, ignore_errors=True)
+                (LETTERS_DIR / f"{slug}.html").unlink(missing_ok=True)
+            cancellate += 1
+    if cancellate:
+        save_leads(leads)
+
+    limite = adesso - timedelta(days=730)
+    tolte = {"n": 0}
+
+    def tieni_recenti(lista):
+        vecchie = [r for r in lista if (r.get("il") or "") < limite.isoformat(timespec="seconds")]
+        tolte["n"] = len(vecchie)
+        lista[:] = [r for r in lista if r not in vecchie]
+
+    aggiorna_richieste(tieni_recenti)
+    return {"attivita_cancellate": cancellate, "richieste_cancellate": tolte["n"]}
+
+
 def main():
     if ONLINE and not PASSWORD:
         sys.exit("ERRORE: online serve una password. Imposta la variabile SF_PASSWORD.")
     cfg = load_config()
+    try:
+        print("Pulizia dati scaduti:", pulisci_scaduti(), flush=True)
+    except Exception:
+        traceback.print_exc()
     # Dati dello studio o indirizzo cambiati? Ricrea anteprime e lettere con i valori attuali.
     try:
         if load_leads():

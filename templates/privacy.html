@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Informativa privacy · {{studio_nome}}</title>
+<meta name="description" content="Come {{studio_nome}} tratta i dati personali raccolti con il sito, i moduli e le anteprime.">
+<meta name="theme-color" content="#1f2a24">
+<!-- Testo da far verificare da un consulente privacy prima dell'uso definitivo. -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23b9532c'/%3E%3Cpath d='M8 13l1.5-5h13L24 13M9 13v11h14V13M8 13h16M14 24v-5h4v5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #f8f4ec; --paper: #fffdf8; --ink: #1d1f1c; --soft: #5d6259; --line: rgba(29, 31, 28, .11); --brand: #b9532c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16.5px/1.7 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 0 20px; }
+  nav { border-bottom: 1px solid var(--line); }
+  nav .wrap { height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  nav a { text-decoration: none; color: inherit; }
+  .logo { font: 600 1.15rem "Fraunces", Georgia, serif; }
+  .back { font-size: .9rem; color: var(--brand); font-weight: 600; }
+  main { padding: 48px 0 64px; }
+  h1 { font: 600 clamp(2rem, 5vw, 2.8rem)/1.1 "Fraunces", Georgia, serif; margin: 0 0 10px; letter-spacing: -.015em; }
+  h2 { font: 600 1.3rem/1.25 "Fraunces", Georgia, serif; margin: 40px 0 10px; }
+  .meta { color: var(--soft); margin: 0 0 28px; }
+  .box { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 20px 24px; margin: 14px 0; }
+  .box h3 { margin: 0 0 6px; font-size: 1rem; }
+  .box p { margin: 6px 0; }
+  .box dl { margin: 8px 0 0; display: grid; grid-template-columns: 150px 1fr; gap: 6px 16px; font-size: .95rem; }
+  .box dt { color: var(--soft); }
+  .box dd { margin: 0; }
+  ul { padding-left: 20px; }
+  li { margin: 4px 0; }
+  a { color: var(--brand); }
+  footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--soft); font-size: .86rem; }
+  @media (max-width: 560px) { .box dl { grid-template-columns: 1fr; gap: 2px; } .box dd { margin-bottom: 8px; } }
+</style>
+</head>
+<body>
+<nav><div class="wrap"><a class="logo" href="/">{{studio_nome}}</a><a class="back" href="/">← Torna al sito</a></div></nav>
+
+<main class="wrap">
+  <h1>Informativa privacy</h1>
+  <p class="meta">Ai sensi degli articoli 13 e 14 del Regolamento (UE) 2016/679 (GDPR). Ultimo aggiornamento: 29 novembre 2026.</p>
+
+  <h2>Chi tratta i dati</h2>
+  <p>Il titolare del trattamento è <b>{{studio_nome}}</b>, contattabile all'indirizzo email <a href="mailto:{{studio_email}}">{{studio_email}}</a>. Per qualsiasi domanda sui tuoi dati o per esercitare i tuoi diritti puoi scrivere a questo indirizzo.</p>
+
+  <h2>Quali dati trattiamo e perché</h2>
+
+  <div class="box">
+    <h3>1. Richieste inviate con i moduli</h3>
+    <p>Quando compili il modulo di questo sito o di un'anteprima ci lasci i dati che scegli di inserire: nome, nome dell'attività, email, telefono ed eventuale messaggio.</p>
+    <dl>
+      <dt>Finalità</dt><dd>Risponderti, ricontattarti e darti le informazioni o il preventivo che hai chiesto. Se lasci un'email ricevi una sola email di conferma della richiesta.</dd>
+      <dt>Base giuridica</dt><dd>Misure precontrattuali adottate su tua richiesta (art. 6.1.b GDPR) e il consenso che dai spuntando la casella (art. 6.1.a).</dd>
+      <dt>Conservazione</dt><dd>Fino a 24 mesi dall'ultimo contatto. Se diventi cliente, per il tempo richiesto dal contratto e dagli obblighi di legge.</dd>
+    </dl>
+  </div>
+
+  <div class="box">
+    <h3>2. Dati delle attività per le anteprime e le lettere</h3>
+    <p>Per alcune attività di {{citta}} che non hanno un sito prepariamo un'anteprima dimostrativa e possiamo inviare una lettera per posta. Usiamo solo dati pubblicati su <a href="https://www.openstreetmap.org" target="_blank" rel="noopener">OpenStreetMap</a> (© OpenStreetMap contributors, licenza ODbL): nome dell'attività, indirizzo, orari, telefono e posizione sulla mappa. Se il titolare è una persona fisica, questi possono essere dati personali.</p>
+    <dl>
+      <dt>Finalità</dt><dd>Mostrare un esempio di sito e proporre i nostri servizi per posta.</dd>
+      <dt>Base giuridica</dt><dd>Legittimo interesse a far conoscere i nostri servizi (art. 6.1.f GDPR). Prima di ogni lettera verifichiamo il Registro Pubblico delle Opposizioni.</dd>
+      <dt>Fonte</dt><dd>OpenStreetMap, banca dati pubblica e liberamente consultabile.</dd>
+      <dt>Conservazione</dt><dd>Al massimo 12 mesi senza risposta, oppure fino alla tua opposizione.</dd>
+      <dt>Opposizione</dt><dd>In ogni anteprima c'è il pulsante <b>"Non mi interessa"</b>: cancella l'anteprima e i dati. Teniamo solo un codice identificativo, per non ricontattarti più. Puoi anche scriverci.</dd>
+    </dl>
+  </div>
+
+  <div class="box">
+    <h3>3. Dati tecnici di navigazione</h3>
+    <p>Il server che ospita il sito registra per breve tempo l'indirizzo IP e i dati tecnici delle richieste, per sicurezza e per bloccare gli invii automatici di spam. Contiamo in modo anonimo visite e ricerche sulla pagina, senza profilarti.</p>
+    <dl>
+      <dt>Base giuridica</dt><dd>Legittimo interesse alla sicurezza del sito (art. 6.1.f GDPR).</dd>
+    </dl>
+  </div>
+
+  <h2>Cookie</h2>
+  <p>Questo sito non usa cookie di profilazione né strumenti di statistica o pubblicità di terze parti.</p>
+
+  <h2>A chi arrivano i dati</h2>
+  <p>I dati non vengono venduti né ceduti. Li trattano per nostro conto solo i fornitori necessari al servizio:</p>
+  <ul>
+    <li><b>Render</b> (Render Services, Inc., Stati Uniti): ospita il sito e i dati.</li>
+    <li><b>Google</b>: invio delle email (Gmail) e caratteri tipografici del sito (Google Fonts). Quando apri la pagina il tuo browser scarica i caratteri dai server di Google, che ricevono il tuo indirizzo IP.</li>
+    <li><b>OpenStreetMap</b>: la mappa nelle anteprime è caricata dai suoi server, che ricevono il tuo indirizzo IP.</li>
+    <li>Il servizio postale, per l'invio delle lettere.</li>
+  </ul>
+  <p>Alcuni fornitori hanno sede fuori dall'Unione Europea. In questi casi il trasferimento avviene con le garanzie previste dagli articoli 44–49 del GDPR, come le clausole contrattuali standard della Commissione Europea.</p>
+
+  <h2>I tuoi diritti</h2>
+  <p>In ogni momento puoi chiedere di accedere ai tuoi dati, correggerli, cancellarli, limitarne il trattamento, riceverli in formato portabile e opporti al trattamento (articoli 15–22 GDPR). Puoi revocare il consenso quando vuoi, senza conseguenze sui trattamenti già fatti. Basta scrivere a <a href="mailto:{{studio_email}}">{{studio_email}}</a>.</p>
+  <p>Se ritieni che i tuoi dati siano trattati in modo non corretto, puoi presentare reclamo al <a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">Garante per la protezione dei dati personali</a>.</p>
+</main>
+
+<footer><div class="wrap">© {{studio_nome}} · <a href="mailto:{{studio_email}}">{{studio_email}}</a></div></footer>
+</body>
+</html>

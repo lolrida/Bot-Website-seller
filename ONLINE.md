@@ -25,6 +25,19 @@ Così il pannello si apre da qualsiasi telefono o computer, anche con il tuo PC 
 6. Copia l'indirizzo che Render mostra in alto (es. `https://shop-finder-abcd.onrender.com`). Se è diverso da quello del passo 3: **Environment → SF_URL_PUBBLICO** → incolla l'indirizzo giusto → **Save** (il servizio riparte da solo).
 7. Apri l'indirizzo dal telefono: il browser chiede utente (`admin`) e password. Premi **START**.
 
+## Il tuo dominio (es. sumisuraweb.live)
+
+Sul tuo dominio la home è il **sito dello studio** (la pagina "Cerca la tua attività"), con la privacy su `/privacy`. Il pannello resta privato: lo apri da `tuodominio/pannello` oppure dal solito indirizzo di Render, sempre con utente e password.
+
+1. Su Render apri il servizio **shop-finder** → **Settings** → **Custom Domains** → **Add Custom Domain**.
+2. Aggiungi `sumisuraweb.live`, poi di nuovo **Add** con `www.sumisuraweb.live`.
+3. Render ti mostra i record DNS da creare (di solito un record **A** per il dominio senza www e un **CNAME** per www). Copiali **esattamente come li mostra Render**.
+4. Vai sul sito dove hai comprato il dominio → gestione **DNS** del dominio → crea quei record. Se ci sono già record A o CNAME vecchi con lo stesso nome (es. una pagina "parcheggiata"), cancellali.
+5. Torna su Render e premi **Verify**. Può servire da qualche minuto a qualche ora. Il lucchetto (https) arriva da solo e gratis.
+6. Quando `https://sumisuraweb.live` si apre: **Environment → SF_URL_PUBBLICO** = `https://sumisuraweb.live` → **Save Changes**. Da quel momento anteprime, QR delle lettere e modulo usano il tuo dominio. I vecchi link `onrender.com/p/...` continuano a funzionare.
+
+Se non imposti `SF_STUDIO_PRIVACY_URL`, il link all'informativa nelle lettere e nelle anteprime è la pagina `/privacy` del sito. Fai controllare quel testo da un consulente privacy.
+
 ## I dati del tuo studio (per le lettere)
 
 Il repository GitHub è pubblico: **non scrivere i tuoi dati in `config.json`**. Inseriscili su Render, che li tiene privati:

@@ -41,6 +41,10 @@ def load_config() -> dict:
         valore = os.environ.get(var, "").strip()
         if valore:
             cfg["studio"][campo] = valore
+    # Senza un link esterno, l'informativa è la pagina /privacy del sito stesso
+    privacy = str(cfg["studio"].get("url_informativa_privacy", ""))
+    if pubblico and (not privacy or privacy.startswith("[")):
+        cfg["studio"]["url_informativa_privacy"] = pubblico + "/privacy"
     return cfg
 
 
@@ -154,7 +158,7 @@ def counts(leads: list[dict]) -> dict:
         "scritte": at_least("scritta"),
         "inviate": at_least("inviata"),
         "risposte": at_least("risposta"),
-        "opposizioni": sum(1 for l in leads if l.get("opposizione")),
+        "opposizioni": sum(1 for l in leads if l.get("opposizione") and not l.get("scaduta")),
         # Non ancora contattate: trovate o scritte, ma lettera non spedita
         "non_contattate": sum(1 for l in attive if l.get("stato") in ("trovata", "scritta")),
         "non_recapitabili": sum(1 for l in attive if l.get("stato") in ("trovata", "scritta")

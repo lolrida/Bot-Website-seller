@@ -6,6 +6,9 @@
 <title>Il sito della tua attività a {{citta}} · {{studio_nome}}</title>
 <meta name="description" content="Hai un negozio, un bar o una bottega a {{citta}} senza sito? Cerca la tua attività: forse la tua anteprima gratuita è già pronta.">
 <meta name="theme-color" content="#1f2a24">
+<meta property="og:title" content="{{studio_nome}} · {{slogan}}">
+<meta property="og:description" content="Siti per negozi, bar e botteghe di {{citta}}. Cerca la tua attività: forse l'anteprima gratuita è già pronta.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23b9532c'/%3E%3Cpath d='M8 13l1.5-5h13L24 13M9 13v11h14V13M8 13h16M14 24v-5h4v5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -46,6 +49,11 @@
   nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 66px; gap: 16px; }
   .logo { font-family: var(--f-title); font-weight: 600; font-size: 1.2rem; text-decoration: none; display: flex; align-items: center; gap: 10px; min-width: 0; }
   .logo span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .logo small { display: block; font: 500 .7rem var(--f-text); color: var(--soft); letter-spacing: .02em; }
+  .chi { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  .chi p { color: var(--soft); margin: 0 0 14px; }
+  .chi blockquote { margin: 0; font: italic 500 clamp(1.5rem, 3vw, 2.1rem)/1.25 var(--f-title); color: var(--brand); border-left: 3px solid var(--brand); padding-left: 22px; }
+  @media (max-width: 900px) { .chi { grid-template-columns: 1fr; gap: 24px; } }
   .logo i { width: 30px; height: 30px; border-radius: 9px; background: var(--brand); display: grid; place-items: center; color: #fff; flex: none; }
   nav .btn { padding: 10px 18px; font-size: .92rem; }
 
@@ -178,7 +186,7 @@
 
 <nav>
   <div class="wrap">
-    <a class="logo" href="#"><i><svg class="i" viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9h18"/><path d="M9 20v-6h6v6"/></svg></i><span>{{studio_nome}}</span></a>
+    <a class="logo" href="/"><i><svg class="i" viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9h18"/><path d="M9 20v-6h6v6"/></svg></i><span>{{studio_nome}}<small>{{slogan}}</small></span></a>
     <a class="btn btn-brand" href="#richiedi">Richiedi il tuo sito</a>
   </div>
 </nav>
@@ -255,6 +263,18 @@
         <div class="note">Prezzi IVA esclusa. Nessun obbligo finché non decidi di partire.</div>
       </div>
     </div>
+  </div>
+</section>
+
+<section id="chi-siamo">
+  <div class="wrap chi">
+    <div class="reveal">
+      <span class="eyebrow">Chi siamo</span>
+      <h2 style="font-size:clamp(1.8rem,3.6vw,2.6rem);margin:12px 0 18px">{{studio_nome}}</h2>
+      <p>Creiamo siti per negozi, bar, botteghe e artigiani di {{citta}}. Come un sarto prende le misure prima di tagliare, noi partiamo dalla tua attività: i tuoi orari, i tuoi prodotti, le tue foto, il tuo modo di accogliere i clienti.</p>
+      <p>Niente modelli tutti uguali e niente tecnologia da imparare: ci occupiamo noi di tutto, anche dopo la messa online.</p>
+    </div>
+    <blockquote class="reveal">{{slogan}}.</blockquote>
   </div>
 </section>
 

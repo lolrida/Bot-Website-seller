@@ -8,21 +8,19 @@
   },
   "escludi_catene": true,
   "richiedi_indirizzo_completo": true,
-
   "studio": {
     "nome": "[Nome del tuo studio]",
     "email": "[email@tuodominio.it]",
     "telefono": "[Telefono]",
     "sito": "[tuodominio.it]",
-    "url_informativa_privacy": "[https://tuodominio.it/privacy]"
+    "url_informativa_privacy": "[https://tuodominio.it/privacy]",
+    "slogan": "Siti cuciti addosso alla tua bottega"
   },
-
   "offerta": {
     "prezzo_realizzazione": 390,
     "prezzo_mensile": 29,
     "giorni_consegna": 7
   },
-
   "url_base_anteprime": "http://127.0.0.1:8765/p/",
   "porta_pannello": 8765
 }
