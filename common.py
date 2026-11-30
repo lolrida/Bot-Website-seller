@@ -110,16 +110,37 @@ def aggiorna_richieste(modifica) -> None:
         _scrivi_json(RICHIESTE_FILE, richieste[-2000:])
 
 
-def conta_pagina(campo: str) -> None:
+# Versione 2: contano solo i browser veri (niente bot, niente visite dello studio).
+# I numeri della versione 1 (che contava anche i bot) vengono azzerati una volta.
+VERSIONE_CONTATORI = 2
+
+
+def _contatori_validi() -> dict:
+    c = _leggi_json(PAGINA_FILE, {})
+    if c.get("versione") != VERSIONE_CONTATORI:
+        c = {"versione": VERSIONE_CONTATORI, "dal": now_iso()}
+    return c
+
+
+def azzera_contatori_vecchi() -> None:
     with _lock:
         c = _leggi_json(PAGINA_FILE, {})
+        if c.get("versione") != VERSIONE_CONTATORI:
+            _scrivi_json(PAGINA_FILE, _contatori_validi())
+
+
+def conta_pagina(campo: str) -> None:
+    with _lock:
+        c = _contatori_validi()
         c[campo] = int(c.get(campo, 0)) + 1
         _scrivi_json(PAGINA_FILE, c)
 
 
 def contatori_pagina() -> dict:
-    c = _leggi_json(PAGINA_FILE, {})
-    return {k: int(c.get(k, 0)) for k in ("visite", "ricerche", "trovate", "anteprime_aperte")}
+    c = _contatori_validi()
+    dati = {k: int(c.get(k, 0)) for k in ("visite", "ricerche", "trovate", "anteprime_aperte")}
+    dati["dal"] = c.get("dal", "")
+    return dati
 
 
 def normalizza(text: str) -> str:

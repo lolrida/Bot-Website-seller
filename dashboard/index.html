@@ -222,7 +222,7 @@
 
         <div class="card corners"><span class="c2"></span>
           <div class="label">Pagina pubblica · Cerca la tua attività</div>
-          <div class="sub" style="margin:8px 0 14px"><a id="pg-link" href="/cerca" target="_blank" rel="noopener" style="color:var(--teal)">/cerca ↗</a> · il link da usare negli annunci</div>
+          <div class="sub" style="margin:8px 0 14px"><a id="pg-link" href="/cerca" target="_blank" rel="noopener" style="color:var(--teal)">/cerca ↗</a> · il link da usare negli annunci<br><span id="pg-dal"></span></div>
           <div class="pg-stats">
             <div><b id="pg-visite">0</b><span>visite</span></div>
             <div><b id="pg-ricerche">0</b><span>ricerche</span></div>
@@ -291,6 +291,8 @@
 
 <script>
 const $ = id => document.getElementById(id);
+// Questo browser è dello studio: le sue visite alla pagina pubblica (stesso dominio) non si contano
+try { localStorage.setItem("sf_io", "1"); } catch (e) {}
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const eur = n => n.toLocaleString("it-IT", { maximumFractionDigits: 0 }) + " €";
 let ultimo = 0, stato = null, ok = true;
@@ -349,6 +351,7 @@ function render(s) {
   const pg = s.pagina || {};
   if (pg.url) { $("pg-link").href = pg.url; $("pg-link").textContent = pg.url + " ↗"; }
   $("pg-visite").textContent = pg.visite || 0;
+  $("pg-dal").textContent = pg.dal ? `Persone vere (senza bot e senza le tue visite), contate dal ${pg.dal.slice(8, 10)}/${pg.dal.slice(5, 7)}/${pg.dal.slice(0, 4)}` : "";
   $("pg-ricerche").textContent = pg.ricerche || 0;
   $("pg-trovate").textContent = pg.trovate || 0;
   $("pg-aperte").textContent = pg.anteprime_aperte || 0;

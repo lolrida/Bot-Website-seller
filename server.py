@@ -27,7 +27,7 @@ import writer
 from urllib.parse import parse_qs, urlsplit
 
 from common import (LETTERS_DIR, PREVIEWS_DIR, ROOT, TEMPLATES_DIR,
-                    aggiorna_richieste, conta_pagina, contatori_pagina, counts,
+                    aggiorna_richieste, azzera_contatori_vecchi, conta_pagina, contatori_pagina, counts,
                     dati_studio_mancanti, load_config, load_leads, load_richieste,
                     motivo_non_recapitabile, normalizza, now_iso, save_leads)
 
@@ -44,6 +44,11 @@ LIMITE_INVII, FINESTRA = 10, 3600
 # Ricerche sulla pagina pubblica /cerca: massimo 120 all'ora per indirizzo IP
 _ricerche = defaultdict(deque)
 LIMITE_RICERCHE = 120
+# Visite della pagina pubblica: le segnala il browser (i bot di solito non eseguono JavaScript)
+_visite = defaultdict(deque)
+LIMITE_VISITE = 20
+BOT_RE = re.compile(r"bot|crawl|spider|slurp|preview|fetch|scan|curl|wget|python|go-http|java/|headless|"
+                    r"lighthouse|monitor|facebookexternalhit|whatsapp|telegram|discord|skype|embed", re.I)
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
@@ -134,6 +139,13 @@ class Handler(BaseHTTPRequestHandler):
         print("[%s] %s" % (self.log_date_time_string(), fmt % args), flush=True)
 
     # --- utilità ---
+    def _da_contare(self) -> bool:
+        """Esclude dai contatori i bot e le visite dello studio (io=1, impostato dal pannello)."""
+        if "io=1" in (urlsplit(self.path).query or ""):
+            return False
+        ua = self.headers.get("User-Agent", "")
+        return bool(ua) and "Mozilla/" in ua and not BOT_RE.search(ua)
+
     def _ip(self) -> str:
         # L'ultimo indirizzo è quello visto dal proxy del servizio online (non falsificabile dal visitatore)
         return (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[-1].strip()
@@ -198,7 +210,7 @@ class Handler(BaseHTTPRequestHandler):
                               "text/plain")
         home_pubblica = path in ("/", "/index.html") and e_dominio_studio(self.headers.get("Host", ""))
         if path in ("/cerca", "/cerca/") or home_pubblica:
-            conta_pagina("visite")
+            # La visita non si conta qui: la segnala la pagina stessa con POST /api/visita
             return self._send(200, pagina_pubblica("cerca.html", load_config()), "text/html; charset=utf-8",
                               {"Cache-Control": "no-cache"})
         if path in ("/privacy", "/privacy/"):
@@ -209,14 +221,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(429, {"errore": "troppe ricerche, riprova più tardi"})
             q = (parse_qs(urlsplit(self.path).query).get("q") or [""])[0][:80]
             risultati = cerca_attivita(q, load_config())
-            if len(normalizza(q)) >= 3:
+            if len(normalizza(q)) >= 3 and self._da_contare():
                 conta_pagina("ricerche")
                 if risultati:
                     conta_pagina("trovate")
             return self._json(200, {"risultati": risultati}, {"Cache-Control": "no-store"})
         m = re.match(r"^/p/([^/]+)/?$", path)
         if m and SLUG_RE.match(m.group(1)):
-            if "da=cerca" in self.path:
+            if "da=cerca" in self.path and self._da_contare():
                 conta_pagina("anteprime_aperte")
             return self._file(PREVIEWS_DIR / m.group(1) / "index.html", {"X-Robots-Tag": "noindex, nofollow"})
 
@@ -268,6 +280,10 @@ class Handler(BaseHTTPRequestHandler):
             return self._risposta(data)
         if path == "/api/richiesta":  # pubblico: modulo della pagina /cerca
             return self._richiesta(data)
+        if path == "/api/visita":  # pubblico: la pagina segnala una visita da browser
+            if self._da_contare() and not _troppe(_visite, self._ip(), LIMITE_VISITE):
+                conta_pagina("visite")
+            return self._send(204, b"", "text/plain", {"Cache-Control": "no-store"})
 
         if not self._autorizzato():
             return self._chiedi_password()
@@ -433,6 +449,7 @@ def main():
     cfg = load_config()
     try:
         print("Pulizia dati scaduti:", pulisci_scaduti(), flush=True)
+        azzera_contatori_vecchi()
     except Exception:
         traceback.print_exc()
     # Dati dello studio o indirizzo cambiati? Ricrea anteprime e lettere con i valori attuali.

@@ -328,6 +328,18 @@
 (function () {
   var q = document.getElementById("q"), lista = document.getElementById("risultati"), hint = document.getElementById("hint");
   var timer = null, ultima = "";
+
+  // Contatori: una visita per scheda del browser; le visite dello studio non contano
+  // (il pannello, aperto su questo stesso dominio, lascia il segno "sf_io" nel browser)
+  var io = false;
+  try { io = localStorage.getItem("sf_io") === "1"; } catch (e) {}
+  var extra = io ? "&io=1" : "";
+  try {
+    if (!io && !sessionStorage.getItem("sf_visita")) {
+      sessionStorage.setItem("sf_visita", "1");
+      fetch("/api/visita", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}", keepalive: true }).catch(function () {});
+    }
+  } catch (e) {}
   var ICONA = '<svg class="i" viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9h18"/><path d="M9 20v-6h6v6"/></svg>';
 
   function el(tag, cls, testo) {
@@ -354,7 +366,7 @@
     }
     risultati.forEach(function (r) {
       var li = el("li"), a = el("a");
-      a.href = r.url;
+      a.href = r.url + extra;
       var ico = el("span", "r-ico"); ico.innerHTML = ICONA;
       var txt = el("span", "r-txt");
       txt.append(el("b", null, r.nome), el("small", null, [r.categoria, r.indirizzo].filter(Boolean).join(" · ")));
@@ -370,7 +382,7 @@
     if (testo === ultima) return;
     ultima = testo;
     hint.style.display = "none";
-    fetch("/api/cerca?q=" + encodeURIComponent(testo))
+    fetch("/api/cerca?q=" + encodeURIComponent(testo) + extra)
       .then(function (r) { return r.json(); })
       .then(function (d) { if (testo === ultima) mostra(d.risultati || [], testo); })
       .catch(function () { lista.innerHTML = ""; var li = el("li", "vuoto", "Ricerca non disponibile in questo momento. Riprova tra poco."); lista.append(li); });
